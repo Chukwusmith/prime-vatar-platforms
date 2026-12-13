@@ -2,12 +2,13 @@
 import {
   collection,
   doc,
+  setDoc,
+  getDoc,
   addDoc,
   query,
   orderBy,
   onSnapshot,
-  serverTimestamp,
-  getDoc
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import { db } from "./firebase.js";
@@ -19,13 +20,15 @@ export async function createConversation(currentUser, otherUser) {
   }
 
   if (currentUser.uid === otherUser.uid) {
-    throw new Error("You cannot start a conversation with yourself.");
+    throw new Error("You cannot chat with yourself.");
   }
 
-  const conversationId = [
+  const participants = [
     currentUser.uid,
     otherUser.uid
-  ].sort().join("_");
+  ].sort();
+
+  const conversationId = participants.join("_");
 
   const conversationRef = doc(
     db,
@@ -36,22 +39,30 @@ export async function createConversation(currentUser, otherUser) {
   const existing = await getDoc(conversationRef);
 
   if (existing.exists()) {
+    const savedParticipants = existing.data().participants || [];
+
+    if (
+      savedParticipants.length !== 2 ||
+      !savedParticipants.includes(currentUser.uid) ||
+      !savedParticipants.includes(otherUser.uid)
+    ) {
+      throw new Error("Conversation access could not be verified.");
+    }
+
     return conversationId;
   }
 
-  // Creation remains disabled until secure Firestore
-  // participant rules are configured.
-  throw new Error(
-    "Conversation creation is not enabled yet. Security setup is required."
-  );
+  await setDoc(conversationRef, {
+    participants,
+    createdAt: serverTimestamp(),
+    createdBy: currentUser.uid
+  });
+
+  return conversationId;
 }
 
 // Send a private message
-export async function sendMessage(
-  conversationId,
-  senderId,
-  text
-) {
+export async function sendMessage(conversationId, senderId, text) {
   const cleanText = text.trim();
 
   if (!conversationId || !senderId || !cleanText) {
@@ -60,6 +71,24 @@ export async function sendMessage(
 
   if (cleanText.length > 2000) {
     throw new Error("Message is too long.");
+  }
+
+  const conversationRef = doc(
+    db,
+    "conversations",
+    conversationId
+  );
+
+  const conversationSnapshot = await getDoc(conversationRef);
+
+  if (!conversationSnapshot.exists()) {
+    throw new Error("Conversation not found.");
+  }
+
+  const participants = conversationSnapshot.data().participants || [];
+
+  if (!participants.includes(senderId)) {
+    throw new Error("You are not a participant in this conversation.");
   }
 
   const messagesRef = collection(
@@ -76,11 +105,8 @@ export async function sendMessage(
   });
 }
 
-// Listen for messages in a conversation
-export function listenToMessages(
-  conversationId,
-  callback
-) {
+// Listen for private messages
+export function listenToMessages(conversationId, callback) {
   const messagesRef = collection(
     db,
     "conversations",
@@ -101,5 +127,4 @@ export function listenToMessages(
 
     callback(messages);
   });
-  }
-  
+}
