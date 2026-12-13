@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6b174f">
+  <meta name="description" content="PRIME VATAR - House design, inspiration and decoration services.">
+  <title>PRIME VATAR | Powered by Smith Prime Holdings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      <h1>PRIME <span>VATAR</span></h1>
+      <p>POWERED BY SMITH PRIME HOLDINGS</p>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <section id="welcomeSection" class="welcome-section">
+      <h2>Welcome to PRIME VATAR</h2>
+      <p>
+        Discover beautiful house designs, connect with decorators
+        and explore real-world house plans.
+      </p>
+    </section>
+
+    <section id="authSection" class="auth-card">
+
+      <div class="auth-tabs">
+        <button type="button" id="showLogin" class="tab active">
+          Login
+        </button>
+        <button type="button" id="showRegister" class="tab">
+          Register
+        </button>
+      </div>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+      <form id="loginForm">
+        <h2>Welcome Back</h2>
+
+        <label for="loginEmail">Email Address</label>
+        <input id="loginEmail" type="email" autocomplete="email" required>
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password"
+          autocomplete="current-password" required>
+
+        <button type="submit" id="loginButton" class="primary-button">
+          Login
+        </button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <h2>Create Your Account</h2>
+
+        <label for="fullName">Full Name</label>
+        <input id="fullName" type="text" autocomplete="name" required>
+
+        <label for="websiteUsername">PRIME VATAR Username</label>
+        <input id="websiteUsername" type="text"
+          autocomplete="username" required>
+
+        <label for="gameUsername">Lagos Life Username</label>
+        <input id="gameUsername" type="text" required>
+
+        <label for="phone">Phone Number (Required)</label>
+        <input id="phone" type="tel" autocomplete="tel" required>
+
+        <label for="registerEmail">Email Address</label>
+        <input id="registerEmail" type="email"
+          autocomplete="email" required>
+
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" type="password"
+          autocomplete="new-password" minlength="8" required>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" type="password"
+          autocomplete="new-password" minlength="8" required>
+
+        <button type="submit" id="registerButton" class="primary-button">
+          Create Account
+        </button>
+      </form>
+
+    </section>
+
+    <section id="dashboardSection" hidden>
+      <div class="dashboard-card">
+        <h2>Welcome to Your Dashboard</h2>
+        <p id="userGreeting"></p>
+
+        <div class="wallets">
+          <div class="wallet">
+            <h3>REAL CASH</h3>
+            <p>₦0.00</p>
+          </div>
+
+          <div class="wallet">
+            <h3>GAME CASH</h3>
+            <p>Not Connected</p>
+          </div>
+        </div>
+
+        <div class="dashboard-links">
+          <button type="button" class="feature-button">
+            PRIME HOUSE PLANS
+          </button>
+
+          <button type="button" class="feature-button">
+            HIRE DECORATORS
+          </button>
+
+          <button type="button" class="feature-button">
+            APPLY FOR DECORATOR
+          </button>
+        </div>
+
+        <button type="button" id="logoutButton" class="logout-button">
+          Log Out
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>PRIME VATAR</p>
+    <p>POWERED BY SMITH PRIME HOLDINGS</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+
+</body>
+    </html>
+      
