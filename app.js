@@ -18,6 +18,8 @@ const loginButton = document.getElementById("loginButton");
 const registerButton = document.getElementById("registerButton");
 const logoutButton = document.getElementById("logoutButton");
 
+let registrationInProgress = false;
+
 function showMessage(text) {
   message.textContent = text;
 }
@@ -38,12 +40,30 @@ function showRegisterForm() {
   showMessage("");
 }
 
+async function displayDashboard(user) {
+  const profile = await getUserProfile(user.uid);
+
+  if (!profile) {
+    await logoutUser();
+    showMessage("Your profile could not be found. Please contact support.");
+    return;
+  }
+
+  document.getElementById("userGreeting").textContent =
+    `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
+
+  loginSection.hidden = true;
+  welcomeSection.hidden = true;
+  dashboardSection.hidden = false;
+}
+
 showLoginButton.addEventListener("click", showLoginForm);
 showRegisterButton.addEventListener("click", showRegisterForm);
 
 registerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
+  registrationInProgress = true;
   registerButton.disabled = true;
   registerButton.textContent = "Creating account...";
   showMessage("");
@@ -59,12 +79,13 @@ registerForm.addEventListener("submit", async (event) => {
   };
 
   try {
-    await registerUser(data);
+    const user = await registerUser(data);
     registerForm.reset();
-    showMessage("Account created successfully!");
+    await displayDashboard(user);
   } catch (error) {
     showMessage(error.message || "Registration failed. Please try again.");
   } finally {
+    registrationInProgress = false;
     registerButton.disabled = false;
     registerButton.textContent = "Create Account";
   }
@@ -96,7 +117,7 @@ logoutButton.addEventListener("click", async () => {
 
   try {
     await logoutUser();
-    showMessage("You have logged out successfully.");
+    showLoginForm();
   } catch (error) {
     showMessage("Logout failed. Please try again.");
   } finally {
@@ -105,6 +126,8 @@ logoutButton.addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  if (registrationInProgress) return;
+
   if (!user) {
     loginSection.hidden = false;
     dashboardSection.hidden = true;
@@ -113,22 +136,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const profile = await getUserProfile(user.uid);
-
-    if (!profile) {
-      await logoutUser();
-      showMessage("Your profile could not be found. Please register again.");
-      return;
-    }
-
-    document.getElementById("userGreeting").textContent =
-      `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
-
-    loginSection.hidden = true;
-    welcomeSection.hidden = true;
-    dashboardSection.hidden = false;
+    await displayDashboard(user);
   } catch (error) {
     showMessage("Unable to load your dashboard. Please try again.");
   }
 });
-  
