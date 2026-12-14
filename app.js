@@ -2,9 +2,16 @@
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import { auth } from "./firebase.js";
-import { registerUser, loginUser, logoutUser } from "./auth.js";
+import {
+  registerUser,
+  loginUser,
+  logoutUser,
+  resetUserPassword
+} from "./auth.js";
+
 import { getUserProfile } from "./firestore.js";
 
+// PAGE ELEMENTS
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
 const loginSection = document.getElementById("authSection");
@@ -17,29 +24,60 @@ const showRegisterButton = document.getElementById("showRegister");
 const loginButton = document.getElementById("loginButton");
 const registerButton = document.getElementById("registerButton");
 const logoutButton = document.getElementById("logoutButton");
+const forgotPasswordButton = document.getElementById("forgotPasswordButton");
+const loginRegisterLink = document.getElementById("loginRegisterLink");
 
 let registrationInProgress = false;
 
+// DISPLAY MESSAGES
 function showMessage(text) {
   message.textContent = text;
 }
 
+// SHOW LOGIN FORM
 function showLoginForm() {
   loginForm.hidden = false;
   registerForm.hidden = true;
+
   showLoginButton.classList.add("active");
   showRegisterButton.classList.remove("active");
+
   showMessage("");
 }
 
+// SHOW REGISTRATION FORM
 function showRegisterForm() {
   loginForm.hidden = true;
   registerForm.hidden = false;
+
   showRegisterButton.classList.add("active");
   showLoginButton.classList.remove("active");
+
   showMessage("");
 }
 
+// SHOW OR HIDE PASSWORD
+document.querySelectorAll(".password-toggle").forEach((button) => {
+  button.addEventListener("click", () => {
+    const targetId = button.dataset.target;
+    const passwordInput = document.getElementById(targetId);
+
+    if (!passwordInput) return;
+
+    const isHidden = passwordInput.type === "password";
+
+    passwordInput.type = isHidden ? "text" : "password";
+
+    button.textContent = isHidden ? "Hide" : "Show";
+
+    button.setAttribute(
+      "aria-label",
+      isHidden ? "Hide password" : "Show password"
+    );
+  });
+});
+
+// DISPLAY DASHBOARD
 async function displayDashboard(user) {
   const profile = await getUserProfile(user.uid);
 
@@ -57,15 +95,62 @@ async function displayDashboard(user) {
   dashboardSection.hidden = false;
 }
 
+// FORM NAVIGATION
 showLoginButton.addEventListener("click", showLoginForm);
 showRegisterButton.addEventListener("click", showRegisterForm);
 
+if (loginRegisterLink) {
+  loginRegisterLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    showRegisterForm();
+  });
+}
+
+// FORGOT PASSWORD
+if (forgotPasswordButton) {
+  forgotPasswordButton.addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    if (!email) {
+      showMessage("Please enter your email address first.");
+      document.getElementById("loginEmail").focus();
+      return;
+    }
+
+    forgotPasswordButton.disabled = true;
+    forgotPasswordButton.textContent = "Sending reset email...";
+
+    showMessage("");
+
+    try {
+      await resetUserPassword(email);
+
+      showMessage(
+        "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
+      );
+    } catch (error) {
+      if (error.code === "auth/invalid-email") {
+        showMessage("Please enter a valid email address.");
+      } else if (error.code === "auth/too-many-requests") {
+        showMessage("Too many attempts. Please try again later.");
+      } else {
+        showMessage("Unable to send the reset email. Please try again.");
+      }
+    } finally {
+      forgotPasswordButton.disabled = false;
+      forgotPasswordButton.textContent = "Forgot Password?";
+    }
+  });
+}
+
+// REGISTRATION
 registerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   registrationInProgress = true;
   registerButton.disabled = true;
   registerButton.textContent = "Creating account...";
+
   showMessage("");
 
   const data = {
@@ -80,8 +165,11 @@ registerForm.addEventListener("submit", async (event) => {
 
   try {
     const user = await registerUser(data);
+
     registerForm.reset();
+
     await displayDashboard(user);
+
   } catch (error) {
     showMessage(error.message || "Registration failed. Please try again.");
   } finally {
@@ -91,11 +179,13 @@ registerForm.addEventListener("submit", async (event) => {
   }
 });
 
+// LOGIN
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   loginButton.disabled = true;
   loginButton.textContent = "Logging in...";
+
   showMessage("");
 
   const email = document.getElementById("loginEmail").value;
@@ -103,7 +193,9 @@ loginForm.addEventListener("submit", async (event) => {
 
   try {
     await loginUser(email, password);
+
     loginForm.reset();
+
   } catch (error) {
     showMessage(error.message || "Login failed. Please check your details.");
   } finally {
@@ -112,12 +204,14 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
+// LOGOUT
 logoutButton.addEventListener("click", async () => {
   logoutButton.disabled = true;
 
   try {
     await logoutUser();
     showLoginForm();
+
   } catch (error) {
     showMessage("Logout failed. Please try again.");
   } finally {
@@ -125,6 +219,7 @@ logoutButton.addEventListener("click", async () => {
   }
 });
 
+// FIREBASE AUTHENTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress) return;
 
@@ -137,6 +232,7 @@ onAuthStateChanged(auth, async (user) => {
 
   try {
     await displayDashboard(user);
+
   } catch (error) {
     showMessage("Unable to load your dashboard. Please try again.");
   }
