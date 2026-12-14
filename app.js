@@ -1,7 +1,10 @@
 
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import { auth } from "./firebase.js";
+
 import {
   registerUser,
   loginUser,
@@ -14,15 +17,19 @@ import { getUserProfile } from "./firestore.js";
 // PAGE ELEMENTS
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+
 const loginSection = document.getElementById("authSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const welcomeSection = document.getElementById("welcomeSection");
+
 const message = document.getElementById("message");
 
 const showLoginButton = document.getElementById("showLogin");
 const showRegisterButton = document.getElementById("showRegister");
+
 const loginButton = document.getElementById("loginButton");
 const registerButton = document.getElementById("registerButton");
+
 const logoutButton = document.getElementById("logoutButton");
 const forgotPasswordButton = document.getElementById("forgotPasswordButton");
 const loginRegisterLink = document.getElementById("loginRegisterLink");
@@ -31,27 +38,34 @@ let registrationInProgress = false;
 
 // DISPLAY MESSAGES
 function showMessage(text) {
-  message.textContent = text;
+  if (message) {
+    message.textContent = text;
+  }
+}
+
+// GET INPUT VALUE SAFELY
+function getValue(id) {
+  return document.getElementById(id)?.value?.trim() || "";
 }
 
 // SHOW LOGIN FORM
 function showLoginForm() {
-  loginForm.hidden = false;
-  registerForm.hidden = true;
+  if (loginForm) loginForm.hidden = false;
+  if (registerForm) registerForm.hidden = true;
 
-  showLoginButton.classList.add("active");
-  showRegisterButton.classList.remove("active");
+  showLoginButton?.classList.add("active");
+  showRegisterButton?.classList.remove("active");
 
   showMessage("");
 }
 
 // SHOW REGISTRATION FORM
 function showRegisterForm() {
-  loginForm.hidden = true;
-  registerForm.hidden = false;
+  if (loginForm) loginForm.hidden = true;
+  if (registerForm) registerForm.hidden = false;
 
-  showRegisterButton.classList.add("active");
-  showLoginButton.classList.remove("active");
+  showRegisterButton?.classList.add("active");
+  showLoginButton?.classList.remove("active");
 
   showMessage("");
 }
@@ -67,7 +81,6 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
     const isHidden = passwordInput.type === "password";
 
     passwordInput.type = isHidden ? "text" : "password";
-
     button.textContent = isHidden ? "Hide" : "Show";
 
     button.setAttribute(
@@ -83,69 +96,75 @@ async function displayDashboard(user) {
 
   if (!profile) {
     await logoutUser();
-    showMessage("Your profile could not be found. Please contact support.");
+
+    showMessage(
+      "Your profile could not be found. Please contact support."
+    );
+
     return;
   }
 
-  document.getElementById("userGreeting").textContent =
-    `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
+  const greeting = document.getElementById("userGreeting");
 
-  loginSection.hidden = true;
-  welcomeSection.hidden = true;
-  dashboardSection.hidden = false;
+  if (greeting) {
+    greeting.textContent =
+      `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
+  }
+
+  if (loginSection) loginSection.hidden = true;
+  if (welcomeSection) welcomeSection.hidden = true;
+  if (dashboardSection) dashboardSection.hidden = false;
 }
 
 // FORM NAVIGATION
-showLoginButton.addEventListener("click", showLoginForm);
-showRegisterButton.addEventListener("click", showRegisterForm);
+showLoginButton?.addEventListener("click", showLoginForm);
+showRegisterButton?.addEventListener("click", showRegisterForm);
 
-if (loginRegisterLink) {
-  loginRegisterLink.addEventListener("click", (event) => {
-    event.preventDefault();
-    showRegisterForm();
-  });
-}
+loginRegisterLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showRegisterForm();
+});
 
 // FORGOT PASSWORD
-if (forgotPasswordButton) {
-  forgotPasswordButton.addEventListener("click", async () => {
-    const email = document.getElementById("loginEmail").value.trim();
+forgotPasswordButton?.addEventListener("click", async () => {
+  const email = getValue("loginEmail");
 
-    if (!email) {
-      showMessage("Please enter your email address first.");
-      document.getElementById("loginEmail").focus();
-      return;
+  if (!email) {
+    showMessage("Please enter your email address first.");
+    document.getElementById("loginEmail")?.focus();
+    return;
+  }
+
+  forgotPasswordButton.disabled = true;
+  forgotPasswordButton.textContent = "Sending reset email...";
+
+  showMessage("");
+
+  try {
+    await resetUserPassword(email);
+
+    showMessage(
+      "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
+    );
+  } catch (error) {
+    if (error.code === "auth/invalid-email") {
+      showMessage("Please enter a valid email address.");
+    } else if (error.code === "auth/too-many-requests") {
+      showMessage("Too many attempts. Please try again later.");
+    } else {
+      showMessage("Unable to send the reset email. Please try again.");
     }
-
-    forgotPasswordButton.disabled = true;
-    forgotPasswordButton.textContent = "Sending reset email...";
-
-    showMessage("");
-
-    try {
-      await resetUserPassword(email);
-
-      showMessage(
-        "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
-      );
-    } catch (error) {
-      if (error.code === "auth/invalid-email") {
-        showMessage("Please enter a valid email address.");
-      } else if (error.code === "auth/too-many-requests") {
-        showMessage("Too many attempts. Please try again later.");
-      } else {
-        showMessage("Unable to send the reset email. Please try again.");
-      }
-    } finally {
-      forgotPasswordButton.disabled = false;
-      forgotPasswordButton.textContent = "Forgot Password?";
-    }
-  });
-}
+  } finally {
+    forgotPasswordButton.disabled = false;
+    forgotPasswordButton.textContent = "Forgot Password?";
+  }
+});
 
 // REGISTRATION
-registerForm.addEventListener("submit", async (event) => {
+registerForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  if (!registerButton) return;
 
   registrationInProgress = true;
   registerButton.disabled = true;
@@ -153,14 +172,18 @@ registerForm.addEventListener("submit", async (event) => {
 
   showMessage("");
 
+  const policyCheckbox = document.getElementById("acceptedPolicies");
+
   const data = {
-    fullName: document.getElementById("fullName").value,
-    websiteUsername: document.getElementById("websiteUsername").value,
-    gameUsername: document.getElementById("gameUsername").value,
-    phone: document.getElementById("phone").value,
-    email: document.getElementById("registerEmail").value,
-    password: document.getElementById("registerPassword").value,
-    confirmPassword: document.getElementById("confirmPassword").value
+    fullName: getValue("fullName"),
+    websiteUsername: getValue("websiteUsername"),
+    gameUsername: getValue("gameUsername"),
+    phone: getValue("phone"),
+    email: getValue("registerEmail"),
+    password: document.getElementById("registerPassword")?.value || "",
+    confirmPassword: document.getElementById("confirmPassword")?.value || "",
+    accountType: getValue("accountType"),
+    acceptedPolicies: policyCheckbox?.checked === true
   };
 
   try {
@@ -171,7 +194,9 @@ registerForm.addEventListener("submit", async (event) => {
     await displayDashboard(user);
 
   } catch (error) {
-    showMessage(error.message || "Registration failed. Please try again.");
+    showMessage(
+      error.message || "Registration failed. Please try again."
+    );
   } finally {
     registrationInProgress = false;
     registerButton.disabled = false;
@@ -180,16 +205,18 @@ registerForm.addEventListener("submit", async (event) => {
 });
 
 // LOGIN
-loginForm.addEventListener("submit", async (event) => {
+loginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  if (!loginButton) return;
 
   loginButton.disabled = true;
   loginButton.textContent = "Logging in...";
 
   showMessage("");
 
-  const email = document.getElementById("loginEmail").value;
-  const password = document.getElementById("loginPassword").value;
+  const email = getValue("loginEmail");
+  const password = document.getElementById("loginPassword")?.value || "";
 
   try {
     await loginUser(email, password);
@@ -197,7 +224,9 @@ loginForm.addEventListener("submit", async (event) => {
     loginForm.reset();
 
   } catch (error) {
-    showMessage(error.message || "Login failed. Please check your details.");
+    showMessage(
+      error.message || "Login failed. Please check your details."
+    );
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "Login";
@@ -205,7 +234,7 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 // LOGOUT
-logoutButton.addEventListener("click", async () => {
+logoutButton?.addEventListener("click", async () => {
   logoutButton.disabled = true;
 
   try {
@@ -224,15 +253,15 @@ onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress) return;
 
   if (!user) {
-    loginSection.hidden = false;
-    dashboardSection.hidden = true;
-    welcomeSection.hidden = false;
+    if (loginSection) loginSection.hidden = false;
+    if (dashboardSection) dashboardSection.hidden = true;
+    if (welcomeSection) welcomeSection.hidden = false;
+
     return;
   }
 
   try {
     await displayDashboard(user);
-
   } catch (error) {
     showMessage("Unable to load your dashboard. Please try again.");
   }
