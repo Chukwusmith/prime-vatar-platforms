@@ -1,5 +1,5 @@
 
-export function validateRegistration(data) {
+export function validateRegistration(data = {}) {
   const fullName = data.fullName?.trim() || "";
   const gameUsername = data.gameUsername?.trim() || "";
   const websiteUsername = data.websiteUsername?.trim() || "";
@@ -8,9 +8,19 @@ export function validateRegistration(data) {
   const password = data.password || "";
   const confirmPassword = data.confirmPassword || "";
 
-  if (!fullName || !gameUsername || !websiteUsername ||
-      !phone || !email || !password || !confirmPassword) {
+  if (
+    !fullName ||
+    !websiteUsername ||
+    !phone ||
+    !email ||
+    !password ||
+    !confirmPassword
+  ) {
     return "Please complete all required fields.";
+  }
+
+  if (data.accountType !== "real-life" && !gameUsername) {
+    return "Please enter your Lagos Life username.";
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -45,4 +55,3 @@ export function validateLogin(email, password) {
 
   return null;
 }
-  
