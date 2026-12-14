@@ -1,4 +1,3 @@
-
 import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -21,8 +20,14 @@ const registerForm = document.getElementById("registerForm");
 const loginSection = document.getElementById("authSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const welcomeSection = document.getElementById("welcomeSection");
+const authChoiceSection = document.getElementById("authChoiceSection");
 
 const message = document.getElementById("message");
+
+const joinNowButton = document.getElementById("joinNowButton");
+const chooseRegisterButton = document.getElementById("chooseRegisterButton");
+const chooseLoginButton = document.getElementById("chooseLoginButton");
+const backToWelcomeButton = document.getElementById("backToWelcomeButton");
 
 const showLoginButton = document.getElementById("showLogin");
 const showRegisterButton = document.getElementById("showRegister");
@@ -33,6 +38,9 @@ const registerButton = document.getElementById("registerButton");
 const logoutButton = document.getElementById("logoutButton");
 const forgotPasswordButton = document.getElementById("forgotPasswordButton");
 const loginRegisterLink = document.getElementById("loginRegisterLink");
+
+const accountTypeInput = document.getElementById("accountType");
+const gameUsernameInput = document.getElementById("gameUsername");
 
 let registrationInProgress = false;
 
@@ -48,8 +56,30 @@ function getValue(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
+// SHOW LANDING PAGE
+function showWelcomePage() {
+  if (welcomeSection) welcomeSection.hidden = false;
+  if (authChoiceSection) authChoiceSection.hidden = true;
+  if (loginSection) loginSection.hidden = true;
+  if (dashboardSection) dashboardSection.hidden = true;
+  showMessage("");
+}
+
+// SHOW REGISTER / LOGIN CHOICES
+function showAuthChoices() {
+  if (welcomeSection) welcomeSection.hidden = true;
+  if (authChoiceSection) authChoiceSection.hidden = false;
+  if (loginSection) loginSection.hidden = true;
+  if (dashboardSection) dashboardSection.hidden = true;
+}
+
 // SHOW LOGIN FORM
 function showLoginForm() {
+  if (welcomeSection) welcomeSection.hidden = true;
+  if (authChoiceSection) authChoiceSection.hidden = true;
+  if (loginSection) loginSection.hidden = false;
+  if (dashboardSection) dashboardSection.hidden = true;
+
   if (loginForm) loginForm.hidden = false;
   if (registerForm) registerForm.hidden = true;
 
@@ -61,6 +91,11 @@ function showLoginForm() {
 
 // SHOW REGISTRATION FORM
 function showRegisterForm() {
+  if (welcomeSection) welcomeSection.hidden = true;
+  if (authChoiceSection) authChoiceSection.hidden = true;
+  if (loginSection) loginSection.hidden = false;
+  if (dashboardSection) dashboardSection.hidden = true;
+
   if (loginForm) loginForm.hidden = true;
   if (registerForm) registerForm.hidden = false;
 
@@ -69,6 +104,35 @@ function showRegisterForm() {
 
   showMessage("");
 }
+
+// COVER IMAGE AND PAGE NAVIGATION
+joinNowButton?.addEventListener("click", showAuthChoices);
+
+chooseRegisterButton?.addEventListener("click", showRegisterForm);
+chooseLoginButton?.addEventListener("click", showLoginForm);
+backToWelcomeButton?.addEventListener("click", showWelcomePage);
+
+// ACCOUNT TYPE VALIDATION
+function updateGameUsernameRequirement() {
+  if (!accountTypeInput || !gameUsernameInput) return;
+
+  const accountType = accountTypeInput.value;
+
+  gameUsernameInput.required =
+    accountType === "lagos-life" || accountType === "both";
+
+  if (accountType === "real-life") {
+    gameUsernameInput.value = "";
+    gameUsernameInput.placeholder = "Not required for Real Life accounts";
+  } else {
+    gameUsernameInput.placeholder = "Example: AlexLife";
+  }
+}
+
+accountTypeInput?.addEventListener(
+  "change",
+  updateGameUsernameRequirement
+);
 
 // SHOW OR HIDE PASSWORD
 document.querySelectorAll(".password-toggle").forEach((button) => {
@@ -97,9 +161,7 @@ async function displayDashboard(user) {
   if (!profile) {
     await logoutUser();
 
-    showMessage(
-      "Your profile could not be found. Please contact support."
-    );
+    showWelcomePage();
 
     return;
   }
@@ -111,8 +173,9 @@ async function displayDashboard(user) {
       `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
   }
 
-  if (loginSection) loginSection.hidden = true;
   if (welcomeSection) welcomeSection.hidden = true;
+  if (authChoiceSection) authChoiceSection.hidden = true;
+  if (loginSection) loginSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = false;
 }
 
@@ -164,7 +227,7 @@ forgotPasswordButton?.addEventListener("click", async () => {
 registerForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  if (!registerButton) return;
+  if (!registerButton || registrationInProgress) return;
 
   registrationInProgress = true;
   registerButton.disabled = true;
@@ -190,6 +253,7 @@ registerForm?.addEventListener("submit", async (event) => {
     const user = await registerUser(data);
 
     registerForm.reset();
+    updateGameUsernameRequirement();
 
     await displayDashboard(user);
 
@@ -220,7 +284,6 @@ loginForm?.addEventListener("submit", async (event) => {
 
   try {
     await loginUser(email, password);
-
     loginForm.reset();
 
   } catch (error) {
@@ -239,8 +302,6 @@ logoutButton?.addEventListener("click", async () => {
 
   try {
     await logoutUser();
-    showLoginForm();
-
   } catch (error) {
     showMessage("Logout failed. Please try again.");
   } finally {
@@ -253,10 +314,7 @@ onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress) return;
 
   if (!user) {
-    if (loginSection) loginSection.hidden = false;
-    if (dashboardSection) dashboardSection.hidden = true;
-    if (welcomeSection) welcomeSection.hidden = false;
-
+    showWelcomePage();
     return;
   }
 
@@ -266,3 +324,6 @@ onAuthStateChanged(auth, async (user) => {
     showMessage("Unable to load your dashboard. Please try again.");
   }
 });
+
+// INITIAL PAGE SETUP
+updateGameUsernameRequirement();
