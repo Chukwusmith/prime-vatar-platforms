@@ -10,28 +10,38 @@ import { db } from "./firebase.js";
 
 // CREATE USER PROFILE
 export async function createUserProfile(uid, data) {
-  const fullName = data.fullName.trim();
-  const websiteUsername = data.websiteUsername.trim();
-  const gameUsername = data.gameUsername?.trim() || "";
-  const phone = data.phone.trim();
-  const email = data.email.trim().toLowerCase();
+  // Check required input
+  if (!uid || !data || typeof data !== "object") {
+    throw new Error("Invalid registration information.");
+  }
+
+  const fullName = String(data.fullName || "").trim();
+  const websiteUsername = String(data.websiteUsername || "").trim();
+  const gameUsername = String(data.gameUsername || "").trim();
+  const phone = String(data.phone || "").trim();
+  const email = String(data.email || "").trim().toLowerCase();
   const accountType = data.accountType;
 
-  // Validate account type.
+  // Check required fields
+  if (!fullName || !websiteUsername || !phone || !email) {
+    throw new Error("Please complete all required fields.");
+  }
+
+  // Validate account type
   if (!["lagos-life", "real-life", "both"].includes(accountType)) {
     throw new Error("Please select a valid account type.");
   }
 
-  // Validate Lagos Life username when required.
+  // Lagos Life username is required for these account types
   if (accountType !== "real-life" && !gameUsername) {
     throw new Error("Please enter your Lagos Life username.");
   }
 
-  // Normalize usernames.
+  // Normalize username document IDs
   const usernameKey = websiteUsername.toLowerCase();
   const gameUsernameKey = gameUsername.toLowerCase();
 
-  // Firestore document references.
+  // Firestore document references
   const profileRef = doc(db, "users", uid);
 
   const usernameRef = doc(
@@ -44,17 +54,17 @@ export async function createUserProfile(uid, data) {
     ? doc(db, "lagosLifeUsernames", gameUsernameKey)
     : null;
 
-  // Create profile and reserve usernames together.
-  return await runTransaction(db, async (transaction) => {
+  // Create profile and reserve usernames atomically
+  await runTransaction(db, async (transaction) => {
 
-    // READ WEBSITE USERNAME.
+    // Check website username
     const usernameSnapshot = await transaction.get(usernameRef);
 
     if (usernameSnapshot.exists()) {
       throw new Error("That website username is already taken.");
     }
 
-    // READ LAGOS LIFE USERNAME.
+    // Check Lagos Life username when provided
     if (gameUsernameRef) {
       const gameUsernameSnapshot = await transaction.get(
         gameUsernameRef
@@ -67,43 +77,46 @@ export async function createUserProfile(uid, data) {
       }
     }
 
-    // RESERVE WEBSITE USERNAME.
+    // Reserve website username
     transaction.set(usernameRef, {
-      uid: uid,
+      uid,
       createdAt: serverTimestamp()
     });
 
-    // RESERVE LAGOS LIFE USERNAME.
+    // Reserve Lagos Life username
     if (gameUsernameRef) {
       transaction.set(gameUsernameRef, {
-        uid: uid,
+        uid,
         createdAt: serverTimestamp()
       });
     }
 
-    // SAVE USER PROFILE.
+    // Save user profile
     transaction.set(profileRef, {
-      uid: uid,
-      fullName: fullName,
-      websiteUsername: websiteUsername,
-      gameUsername: gameUsername,
-      accountType: accountType,
-      phone: phone,
-      email: email,
+      uid,
+      fullName,
+      websiteUsername,
+      gameUsername,
+      accountType,
+      phone,
+      email,
       profilePictureUrl: null,
       role: "user",
       decoratorStatus: "not_applied",
       createdAt: serverTimestamp()
     });
-
-    return true;
   });
+
+  return true;
 }
 
 // GET USER PROFILE
 export async function getUserProfile(uid) {
-  const profileRef = doc(db, "users", uid);
+  if (!uid) {
+    throw new Error("A valid user ID is required.");
+  }
 
+  const profileRef = doc(db, "users", uid);
   const snapshot = await getDoc(profileRef);
 
   if (!snapshot.exists()) {
