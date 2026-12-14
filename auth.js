@@ -8,7 +8,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import { auth } from "./firebase.js";
-import { validateRegistration, validateLogin } from "./validation.js";
+
+import {
+  validateRegistration,
+  validateLogin
+} from "./validation.js";
+
 import { createUserProfile } from "./firestore.js";
 
 // REGISTER USER
@@ -28,18 +33,25 @@ export async function registerUser(data) {
   );
 
   try {
+    // Only send profile information to Firestore.
+    // Never store passwords or confirmPassword.
     await createUserProfile(credentials.user.uid, {
-      ...data,
-      email
+      fullName: data.fullName.trim(),
+      websiteUsername: data.websiteUsername.trim(),
+      gameUsername: data.gameUsername?.trim() || "",
+      phone: data.phone.trim(),
+      email,
+      accountType: data.accountType
     });
 
     return credentials.user;
+
   } catch (error) {
     try {
       await deleteUser(credentials.user);
-    } catch {
+    } catch (cleanupError) {
       throw new Error(
-        "Profile creation failed. Please contact support before trying again."
+        "Your account was created, but your profile could not be saved. Please contact support."
       );
     }
 
