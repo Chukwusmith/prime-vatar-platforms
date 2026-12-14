@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +10,6 @@
 </head>
 
 <body>
-
   <header class="site-header">
     <div class="brand">
       <h1>PRIME <span>VATAR</span></h1>
@@ -21,79 +19,79 @@
 
   <main class="main-container">
 
+    <!-- LANDING PAGE -->
     <section id="welcomeSection" class="welcome-section">
       <h2>WELCOME TO PRIME VATAR</h2>
 
-      <h3>IMAGINE IT. DESIGN IT. MAKE IT PRIME.</h3>
+      <button type="button" id="joinNowButton" class="cover-button"
+        aria-label="Join PRIME VATAR now and earn">
+        <img
+          src="file_0000000048788210b3b17bdf54aeaff8.png"
+          alt="PRIME VATAR luxury cover with JOIN NOW & EARN"
+          class="cover-image">
+      </button>
 
+      <h3>IMAGINE IT. DESIGN IT. MAKE IT PRIME.</h3>
       <p class="welcome-subtitle">
         Where Beautiful Homes Meet Creative Ideas.
       </p>
-
       <p>
         Discover stunning house designs, find talented decorators,
         get inspired by Lagos Life homes and explore personalised
         real-world house plans.
       </p>
-
       <p class="welcome-tagline">
         YOUR VISION. OUR PRIME EXPERIENCE.
       </p>
     </section>
 
-    <section id="authSection" class="auth-card">
+    <!-- REGISTER / LOGIN CHOICES -->
+    <section id="authChoiceSection" class="auth-card" hidden>
+      <h2>WELCOME TO PRIME VATAR</h2>
+      <p class="form-note">Choose how you want to continue.</p>
 
+      <button type="button" id="chooseRegisterButton" class="primary-button">
+        REGISTER
+      </button>
+
+      <button type="button" id="chooseLoginButton" class="secondary-button">
+        LOGIN
+      </button>
+
+      <button type="button" id="backToWelcomeButton" class="back-button">
+        Back to Home
+      </button>
+    </section>
+
+    <!-- AUTHENTICATION -->
+    <section id="authSection" class="auth-card" hidden>
       <div class="auth-tabs">
-        <button type="button" id="showLogin" class="tab active">
-          Login
-        </button>
-
-        <button type="button" id="showRegister" class="tab">
-          Register
-        </button>
+        <button type="button" id="showLogin" class="tab active">Login</button>
+        <button type="button" id="showRegister" class="tab">Register</button>
       </div>
 
       <div id="message" class="message" role="status" aria-live="polite"></div>
 
-      <!-- LOGIN FORM -->
+      <!-- LOGIN -->
       <form id="loginForm">
         <h2>Welcome Back</h2>
 
         <label for="loginEmail">Email Address</label>
-        <input
-          id="loginEmail"
-          type="email"
+        <input id="loginEmail" type="email"
           placeholder="Example: alex@example.com"
-          autocomplete="email"
-          required
-        >
+          autocomplete="email" required>
 
         <label for="loginPassword">Password</label>
-
         <div class="password-field">
-          <input
-            id="loginPassword"
-            type="password"
+          <input id="loginPassword" type="password"
             placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
-
-          <button
-            type="button"
-            class="password-toggle"
-            data-target="loginPassword"
-            aria-label="Show password"
-          >Show</button>
+            autocomplete="current-password" required>
+          <button type="button" class="password-toggle"
+            data-target="loginPassword">Show</button>
         </div>
 
-        <button
-          type="button"
-          id="forgotPasswordButton"
-          class="forgot-password"
-        >
-          Forgot Password?
-        </button>
+        <button type="button" id="forgotPasswordButton"
+          class="forgot-password">Forgot Password?</button>
 
         <button type="submit" id="loginButton" class="primary-button">
           Login
@@ -105,7 +103,7 @@
         </p>
       </form>
 
-      <!-- REGISTRATION FORM -->
+      <!-- REGISTRATION -->
       <form id="registerForm" hidden>
         <h2>Create Your Account</h2>
 
@@ -113,102 +111,74 @@
           Join PRIME VATAR and bring your house design ideas to life.
         </p>
 
+        <label for="accountType">Choose Your Account Type</label>
+        <select id="accountType" required>
+          <option value="">Select account type</option>
+          <option value="lagos-life">Lagos Life</option>
+          <option value="real-life">Real Life</option>
+          <option value="both">Both</option>
+        </select>
+
         <label for="fullName">Full Name</label>
-        <input
-          id="fullName"
-          type="text"
-          placeholder="Example: Alex Johnson"
-          autocomplete="name"
-          required
-        >
+        <input id="fullName" type="text"
+          placeholder="Example: Alex Johnson" autocomplete="name" required>
 
         <label for="websiteUsername">PRIME VATAR Username</label>
-        <input
-          id="websiteUsername"
-          type="text"
-          placeholder="Example: AlexPrime"
-          autocomplete="username"
-          required
-        >
+        <input id="websiteUsername" type="text"
+          placeholder="Example: AlexPrime" required>
 
         <label for="gameUsername">Lagos Life Username</label>
-        <input
-          id="gameUsername"
-          type="text"
-          placeholder="Example: AlexLife"
-          required
-        >
+        <input id="gameUsername" type="text"
+          placeholder="Example: AlexLife">
 
         <label for="phone">Phone Number (Required)</label>
-        <input
-          id="phone"
-          type="tel"
+        <input id="phone" type="tel"
           placeholder="Example: +234 801 234 5678"
-          autocomplete="tel"
-          required
-        >
+          autocomplete="tel" required>
 
         <label for="registerEmail">Email Address</label>
-        <input
-          id="registerEmail"
-          type="email"
+        <input id="registerEmail" type="email"
           placeholder="Example: alex@example.com"
-          autocomplete="email"
-          required
-        >
+          autocomplete="email" required>
 
         <label for="registerPassword">Password</label>
-
         <div class="password-field">
-          <input
-            id="registerPassword"
-            type="password"
-            placeholder="Create a password (at least 8 characters)"
-            autocomplete="new-password"
-            minlength="8"
-            required
-          >
-
-          <button
-            type="button"
-            class="password-toggle"
-            data-target="registerPassword"
-            aria-label="Show password"
-          >Show</button>
+          <input id="registerPassword" type="password"
+            placeholder="At least 8 characters"
+            autocomplete="new-password" minlength="8" required>
+          <button type="button" class="password-toggle"
+            data-target="registerPassword">Show</button>
         </div>
 
         <label for="confirmPassword">Confirm Password</label>
-
         <div class="password-field">
-          <input
-            id="confirmPassword"
-            type="password"
+          <input id="confirmPassword" type="password"
             placeholder="Enter your password again"
-            autocomplete="new-password"
-            minlength="8"
-            required
-          >
+            autocomplete="new-password" minlength="8" required>
+          <button type="button" class="password-toggle"
+            data-target="confirmPassword">Show</button>
+        </div>
 
-          <button
-            type="button"
-            class="password-toggle"
-            data-target="confirmPassword"
-            aria-label="Show password"
-          >Show</button>
+        <div class="policy-box">
+          <label class="policy-label">
+            <input type="checkbox" id="acceptedPolicies" required>
+            I accept the
+            <a href="#terms">Terms &amp; Conditions</a>,
+            <a href="#privacy">Privacy Policy</a> and
+            <a href="#guidelines">Community Guidelines</a>.
+          </label>
         </div>
 
         <button type="submit" id="registerButton" class="primary-button">
           Create Account
         </button>
       </form>
-
     </section>
 
     <!-- DASHBOARD -->
     <section id="dashboardSection" hidden>
       <div class="dashboard-card">
         <h2>Welcome to Your Dashboard</h2>
-
         <p id="userGreeting"></p>
 
         <div class="wallets">
@@ -216,7 +186,6 @@
             <h3>REAL CASH</h3>
             <p>₦0.00</p>
           </div>
-
           <div class="wallet">
             <h3>GAME CASH</h3>
             <p>Not Connected</p>
@@ -227,11 +196,9 @@
           <button type="button" class="feature-button">
             PRIME HOUSE PLANS
           </button>
-
           <button type="button" class="feature-button">
             HIRE DECORATORS
           </button>
-
           <button type="button" class="feature-button">
             APPLY FOR DECORATOR
           </button>
@@ -251,6 +218,5 @@
   </footer>
 
   <script type="module" src="app.js"></script>
-
 </body>
-</html>
+    </html>
