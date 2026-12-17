@@ -433,6 +433,43 @@ onAuthStateChanged(auth, async (user) => {
 
 // INITIAL PAGE SETUP
 updateAccountTypeRequirements();
+y again.");
+
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
+
+// FIREBASE AUTHENTICATION STATE
+onAuthStateChanged(auth, async (user) => {
+  if (registrationInProgress || dashboardLoading) return;
+
+  if (!user) {
+    showWelcomePage();
+    return;
+  }
+
+  try {
+    await displayDashboard(user);
+
+  } catch (error) {
+    hideMainSections();
+
+    if (loginSection) {
+      loginSection.hidden = false;
+    }
+
+    if (loginForm) loginForm.hidden = false;
+    if (registerForm) registerForm.hidden = true;
+
+    showMessage(
+      friendlyError(error, "Unable to load your dashboard. Please try again.")
+    );
+  }
+});
+
+// INITIAL PAGE SETUP
+updateAccountTypeRequirements();
 ease try again.");
   }
 });
