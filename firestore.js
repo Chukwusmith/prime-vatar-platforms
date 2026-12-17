@@ -206,4 +206,5 @@ export async function getUserProfile(uid) {
       "We couldn't load your profile. Please try again."
     );
   }
-}
+  }
+  
