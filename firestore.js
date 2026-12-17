@@ -8,8 +8,8 @@ import {
 
 import { db } from "./firebase.js";
 
-// USERNAME RULES
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const VALID_ACCOUNT_TYPES = [
   "lagos-life",
@@ -17,57 +17,46 @@ const VALID_ACCOUNT_TYPES = [
   "both"
 ];
 
-// CREATE USER PROFILE
-export async function createUserProfile(uid, data) {
-  if (!uid || !data || typeof data !== "object") {
-    throw new Error("Invalid registration information.");
+export async function createUserProfile(uid, data = {}) {
+  if (!uid || typeof data !== "object") {
+    throw new Error("Please check your registration details.");
   }
 
-  // CLEAN INPUTS
+  const accountType = data.accountType;
+
   const fullName = String(data.fullName || "").trim();
   const websiteUsername = String(data.websiteUsername || "").trim();
   const gameUsername = String(data.gameUsername || "").trim();
   const phone = String(data.phone || "").trim();
   const email = String(data.email || "").trim().toLowerCase();
-  const accountType = data.accountType;
 
-  // REQUIRED FIELDS
-  if (!fullName || !websiteUsername || !phone || !email) {
-    throw new Error("Please complete all required fields.");
-  }
-
-  // NAME VALIDATION
-  if (fullName.length < 2 || fullName.length > 80) {
-    throw new Error("Please enter a valid full name.");
-  }
-
-  // WEBSITE USERNAME VALIDATION
-  if (!USERNAME_PATTERN.test(websiteUsername)) {
-    throw new Error(
-      "Your PRIME VATAR username must contain 3–20 letters, numbers or underscores."
-    );
-  }
-
-  // EMAIL VALIDATION
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(email)) {
-    throw new Error("Please enter a valid email address.");
-  }
-
-  // PHONE VALIDATION
-  const phoneDigits = phone.replace(/\D/g, "");
-
-  if (phoneDigits.length < 7 || phoneDigits.length > 15) {
-    throw new Error("Please enter a valid phone number.");
-  }
-
-  // ACCOUNT TYPE VALIDATION
   if (!VALID_ACCOUNT_TYPES.includes(accountType)) {
     throw new Error("Please select a valid account type.");
   }
 
-  // LAGOS LIFE USERNAME VALIDATION
+  // Real-Life accounts do not require a real name.
+  if (accountType !== "real-life" && fullName.length < 2) {
+    throw new Error("Please enter your real name.");
+  }
+
+  if (fullName.length > 80) {
+    throw new Error("Your name is too long.");
+  }
+
+  if (!USERNAME_PATTERN.test(websiteUsername)) {
+    throw new Error(
+      "Your PRIME VATAR username must be 3–20 characters using letters, numbers or underscores."
+    );
+  }
+
+  if (!phone || !/^\d{7,15}$/.test(phone)) {
+    throw new Error("Please enter a valid phone number.");
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    throw new Error("Please enter a valid email address.");
+  }
+
   if (accountType !== "real-life" && !gameUsername) {
     throw new Error("Please enter your Lagos Life username.");
   }
@@ -76,61 +65,42 @@ export async function createUserProfile(uid, data) {
     throw new Error("Your Lagos Life username is too long.");
   }
 
-  // NORMALIZE USERNAME DOCUMENT IDs
   const usernameKey = websiteUsername.toLowerCase();
   const gameUsernameKey = gameUsername.toLowerCase();
 
-  // FIRESTORE REFERENCES
-  const profileRef = doc(db, "users", uid);
-
-  const usernameRef = doc(
-    db,
-    "usernames",
-    usernameKey
-  );
+  const userRef = doc(db, "users", uid);
+  const usernameRef = doc(db, "usernames", usernameKey);
 
   const gameUsernameRef = gameUsername
     ? doc(db, "lagosLifeUsernames", gameUsernameKey)
     : null;
 
   try {
-    // CREATE PROFILE AND RESERVE USERNAMES ATOMICALLY
     await runTransaction(db, async (transaction) => {
+      const userSnapshot = await transaction.get(userRef);
+      const usernameSnapshot = await transaction.get(usernameRef);
 
-      // CHECK EXISTING PROFILE
-      const profileSnapshot = await transaction.get(profileRef);
-
-      if (profileSnapshot.exists()) {
+      if (userSnapshot.exists()) {
         throw new Error("A profile already exists for this account.");
       }
-
-      // CHECK WEBSITE USERNAME
-      const usernameSnapshot = await transaction.get(usernameRef);
 
       if (usernameSnapshot.exists()) {
         throw new Error("That PRIME VATAR username is already taken.");
       }
 
-      // CHECK LAGOS LIFE USERNAME
       if (gameUsernameRef) {
-        const gameUsernameSnapshot = await transaction.get(
-          gameUsernameRef
-        );
+        const gameSnapshot = await transaction.get(gameUsernameRef);
 
-        if (gameUsernameSnapshot.exists()) {
-          throw new Error(
-            "That Lagos Life username is already registered."
-          );
+        if (gameSnapshot.exists()) {
+          throw new Error("That Lagos Life username is already registered.");
         }
       }
 
-      // RESERVE WEBSITE USERNAME
       transaction.set(usernameRef, {
         uid,
         createdAt: serverTimestamp()
       });
 
-      // RESERVE LAGOS LIFE USERNAME
       if (gameUsernameRef) {
         transaction.set(gameUsernameRef, {
           uid,
@@ -138,10 +108,9 @@ export async function createUserProfile(uid, data) {
         });
       }
 
-      // CREATE USER PROFILE
-      transaction.set(profileRef, {
+      transaction.set(userRef, {
         uid,
-        fullName,
+        fullName: accountType === "real-life" ? "" : fullName,
         websiteUsername,
         gameUsername,
         accountType,
@@ -157,28 +126,26 @@ export async function createUserProfile(uid, data) {
     return true;
 
   } catch (error) {
-
-    // KEEP OUR OWN VALIDATION MESSAGES
-    if (!error.code) {
+    if (
+      error.message === "A profile already exists for this account." ||
+      error.message === "That PRIME VATAR username is already taken." ||
+      error.message === "That Lagos Life username is already registered."
+    ) {
       throw error;
     }
 
-    // HIDE INTERNAL FIREBASE ERROR DETAILS
-    throw new Error(
-      "We couldn't save your profile. Please try again."
-    );
+    throw new Error("We couldn't save your profile. Please try again.");
   }
 }
 
-// GET USER PROFILE
 export async function getUserProfile(uid) {
   if (!uid) {
-    throw new Error("A valid user ID is required.");
+    throw new Error("User account could not be verified.");
   }
 
   try {
-    const profileRef = doc(db, "users", uid);
-    const snapshot = await getDoc(profileRef);
+    const userRef = doc(db, "users", uid);
+    const snapshot = await getDoc(userRef);
 
     if (!snapshot.exists()) {
       return null;
@@ -187,8 +154,6 @@ export async function getUserProfile(uid) {
     return snapshot.data();
 
   } catch (error) {
-    throw new Error(
-      "Unable to load your account information. Please try again."
-    );
+    throw new Error("We couldn't load your profile. Please try again.");
   }
 }
