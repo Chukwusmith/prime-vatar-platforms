@@ -13,7 +13,7 @@ import {
 
 import { db, auth } from "./firebase.js";
 
-// Check the authenticated user
+// VERIFY SIGNED-IN USER
 function getSignedInUser() {
   const user = auth.currentUser;
 
@@ -24,7 +24,7 @@ function getSignedInUser() {
   return user;
 }
 
-// Create or find a private conversation
+// CREATE OR FIND PRIVATE CONVERSATION
 export async function createConversation(currentUser, otherUser) {
   const signedInUser = getSignedInUser();
 
@@ -53,32 +53,37 @@ export async function createConversation(currentUser, otherUser) {
     conversationId
   );
 
-  const existing = await getDoc(conversationRef);
-
-  if (existing.exists()) {
-    const savedParticipants = existing.data().participants || [];
-
-    if (
-      savedParticipants.length !== 2 ||
-      !savedParticipants.includes(signedInUser.uid) ||
-      !savedParticipants.includes(otherUser.uid)
-    ) {
-      throw new Error("Conversation access could not be verified.");
-    }
+  try {
+    await setDoc(conversationRef, {
+      participants,
+      createdAt: serverTimestamp(),
+      createdBy: signedInUser.uid
+    });
 
     return conversationId;
+
+  } catch (error) {
+    // If creation fails, check whether it already exists.
+    const existing = await getDoc(conversationRef);
+
+    if (existing.exists()) {
+      const savedParticipants =
+        existing.data().participants || [];
+
+      if (
+        savedParticipants.length === 2 &&
+        savedParticipants.includes(signedInUser.uid) &&
+        savedParticipants.includes(otherUser.uid)
+      ) {
+        return conversationId;
+      }
+    }
+
+    throw new Error("Unable to start this conversation. Please try again.");
   }
-
-  await setDoc(conversationRef, {
-    participants,
-    createdAt: serverTimestamp(),
-    createdBy: signedInUser.uid
-  });
-
-  return conversationId;
 }
 
-// Send a private message
+// SEND PRIVATE MESSAGE
 export async function sendMessage(conversationId, senderId, text) {
   const signedInUser = getSignedInUser();
 
@@ -137,7 +142,7 @@ export async function sendMessage(conversationId, senderId, text) {
   });
 }
 
-// Listen for private messages
+// LISTEN TO PRIVATE MESSAGES
 export function listenToMessages(conversationId, callback, onError) {
   const signedInUser = getSignedInUser();
 
@@ -164,12 +169,12 @@ export function listenToMessages(conversationId, callback, onError) {
   return onSnapshot(
     messagesQuery,
     (snapshot) => {
-      const messages = snapshot.docs.map((item) => ({
-        id: item.id,
-        ...item.data()
-      }));
-
-      callback(messages);
+      callback(
+        snapshot.docs.map((item) => ({
+          id: item.id,
+          ...item.data()
+        }))
+      );
     },
     (error) => {
       if (typeof onError === "function") {
