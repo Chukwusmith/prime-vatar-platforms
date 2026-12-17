@@ -16,46 +16,115 @@ import {
 
 import { createUserProfile } from "./firestore.js";
 
+// FRIENDLY FIREBASE ERROR MESSAGES
+function getFriendlyAuthError(error, action) {
+  const code = error?.code || "";
+
+  if (action === "register") {
+    if (code === "auth/email-already-in-use") {
+      return "Unable to create your account with these details. Please try another email address.";
+    }
+
+    if (code === "auth/invalid-email") {
+      return "Please enter a valid email address.";
+    }
+
+    if (code === "auth/weak-password") {
+      return "Please choose a stronger password.";
+    }
+
+    return "Registration failed. Please try again.";
+  }
+
+  if (action === "login") {
+    if (
+      code === "auth/invalid-credential" ||
+      code === "auth/wrong-password" ||
+      code === "auth/user-not-found" ||
+      code === "auth/invalid-email"
+    ) {
+      return "Incorrect email or password. Please try again.";
+    }
+
+    if (code === "auth/too-many-requests") {
+      return "Too many attempts. Please try again later.";
+    }
+
+    return "Login failed. Please try again.";
+  }
+
+  if (action === "reset") {
+    if (code === "auth/invalid-email") {
+      return "Please enter a valid email address.";
+    }
+
+    if (code === "auth/too-many-requests") {
+      return "Too many attempts. Please try again later.";
+    }
+
+    return "Unable to send the reset email. Please try again.";
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
 // REGISTER USER
 export async function registerUser(data) {
+  // CHECK REGISTRATION INFORMATION
   const validationError = validateRegistration(data);
 
   if (validationError) {
     throw new Error(validationError);
   }
 
-  const email = data.email.trim().toLowerCase();
+  const email = String(data.email || "")
+    .trim()
+    .toLowerCase();
 
-  const credentials = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    data.password
-  );
+  let user = null;
 
   try {
-    // Only send profile information to Firestore.
-    // Never store passwords or confirmPassword.
-    await createUserProfile(credentials.user.uid, {
-      fullName: data.fullName.trim(),
-      websiteUsername: data.websiteUsername.trim(),
-      gameUsername: data.gameUsername?.trim() || "",
-      phone: data.phone.trim(),
+    // CREATE FIREBASE AUTH ACCOUNT
+    const credentials = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      data.password
+    );
+
+    user = credentials.user;
+
+    // SAVE USER PROFILE
+    // Passwords are never stored in Firestore.
+    await createUserProfile(user.uid, {
+      fullName: data.fullName,
+      websiteUsername: data.websiteUsername,
+      gameUsername: data.gameUsername || "",
+      phone: data.phone,
       email,
       accountType: data.accountType
     });
 
-    return credentials.user;
+    return user;
 
   } catch (error) {
-    try {
-      await deleteUser(credentials.user);
-    } catch (cleanupError) {
+
+    // CLEAN UP AUTH ACCOUNT IF PROFILE CREATION FAILED
+    if (user) {
+      try {
+        await deleteUser(user);
+      } catch (cleanupError) {
+        throw new Error(
+          "Your account could not be completed. Please contact support."
+        );
+      }
+
       throw new Error(
-        "Your account was created, but your profile could not be saved. Please contact support."
+        error.message || "Unable to save your profile. Please try again."
       );
     }
 
-    throw error;
+    // MAP FIREBASE AUTH ERRORS
+    throw new Error(getFriendlyAuthError(error, "register"));
   }
 }
 
@@ -67,33 +136,56 @@ export async function loginUser(email, password) {
     throw new Error(validationError);
   }
 
-  const credentials = await signInWithEmailAndPassword(
-    auth,
-    email.trim().toLowerCase(),
-    password
-  );
+  const cleanEmail = String(email)
+    .trim()
+    .toLowerCase();
 
-  return credentials.user;
+  try {
+    const credentials = await signInWithEmailAndPassword(
+      auth,
+      cleanEmail,
+      password
+    );
+
+    return credentials.user;
+
+  } catch (error) {
+    throw new Error(getFriendlyAuthError(error, "login"));
+  }
 }
 
 // RESET PASSWORD
 export async function resetUserPassword(email) {
-  const cleanEmail = email?.trim().toLowerCase() || "";
+  const cleanEmail = String(email || "")
+    .trim()
+    .toLowerCase();
 
   if (!cleanEmail) {
     throw new Error("Please enter your email address first.");
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(cleanEmail)) {
     throw new Error("Please enter a valid email address.");
   }
 
-  await sendPasswordResetEmail(auth, cleanEmail);
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+    return true;
 
-  return true;
+  } catch (error) {
+    throw new Error(getFriendlyAuthError(error, "reset"));
+  }
 }
 
 // LOGOUT USER
 export async function logoutUser() {
-  await signOut(auth);
+  try {
+    await signOut(auth);
+    return true;
+
+  } catch (error) {
+    throw new Error("Logout failed. Please try again.");
+  }
 }
