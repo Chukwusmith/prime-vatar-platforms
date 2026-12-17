@@ -1,3 +1,4 @@
+
 import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
@@ -41,10 +42,11 @@ const loginRegisterLink = document.getElementById("loginRegisterLink");
 
 const accountTypeInput = document.getElementById("accountType");
 const gameUsernameInput = document.getElementById("gameUsername");
+const fullNameInput = document.getElementById("fullName");
 
 let registrationInProgress = false;
 
-// DISPLAY MESSAGES
+// DISPLAY FRIENDLY MESSAGES
 function showMessage(text) {
   if (message) {
     message.textContent = text;
@@ -56,12 +58,20 @@ function getValue(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
+// CLEAR ACCOUNT THEME
+function clearAccountTheme() {
+  document.body.removeAttribute("data-account-type");
+}
+
 // SHOW LANDING PAGE
 function showWelcomePage() {
+  clearAccountTheme();
+
   if (welcomeSection) welcomeSection.hidden = false;
   if (authChoiceSection) authChoiceSection.hidden = true;
   if (loginSection) loginSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = true;
+
   showMessage("");
 }
 
@@ -71,6 +81,8 @@ function showAuthChoices() {
   if (authChoiceSection) authChoiceSection.hidden = false;
   if (loginSection) loginSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = true;
+
+  showMessage("");
 }
 
 // SHOW LOGIN FORM
@@ -102,43 +114,70 @@ function showRegisterForm() {
   showRegisterButton?.classList.add("active");
   showLoginButton?.classList.remove("active");
 
+  updateAccountTypeRequirements();
   showMessage("");
 }
 
-// COVER IMAGE AND PAGE NAVIGATION
+// PAGE NAVIGATION
 joinNowButton?.addEventListener("click", showAuthChoices);
-
 chooseRegisterButton?.addEventListener("click", showRegisterForm);
 chooseLoginButton?.addEventListener("click", showLoginForm);
 backToWelcomeButton?.addEventListener("click", showWelcomePage);
 
-// ACCOUNT TYPE VALIDATION
-function updateGameUsernameRequirement() {
-  if (!accountTypeInput || !gameUsernameInput) return;
+showLoginButton?.addEventListener("click", showLoginForm);
+showRegisterButton?.addEventListener("click", showRegisterForm);
+
+loginRegisterLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showRegisterForm();
+});
+
+// ACCOUNT TYPE REQUIREMENTS
+function updateAccountTypeRequirements() {
+  if (!accountTypeInput) return;
 
   const accountType = accountTypeInput.value;
 
-  gameUsernameInput.required =
+  const needsGameUsername =
     accountType === "lagos-life" || accountType === "both";
 
-  if (accountType === "real-life") {
-    gameUsernameInput.value = "";
-    gameUsernameInput.placeholder = "Not required for Real Life accounts";
-  } else {
-    gameUsernameInput.placeholder = "Example: AlexLife";
+  const needsFullName =
+    accountType === "lagos-life" || accountType === "both";
+
+  if (gameUsernameInput) {
+    gameUsernameInput.required = needsGameUsername;
+
+    if (!needsGameUsername) {
+      gameUsernameInput.value = "";
+      gameUsernameInput.placeholder =
+        "Not required for Real Life accounts";
+    } else {
+      gameUsernameInput.placeholder = "Example: AlexLife";
+    }
+  }
+
+  if (fullNameInput) {
+    fullNameInput.required = needsFullName;
+  }
+
+  const fullNameField = document.getElementById("fullNameField");
+
+  if (fullNameField) {
+    fullNameField.hidden = !needsFullName;
   }
 }
 
 accountTypeInput?.addEventListener(
   "change",
-  updateGameUsernameRequirement
+  updateAccountTypeRequirements
 );
 
 // SHOW OR HIDE PASSWORD
 document.querySelectorAll(".password-toggle").forEach((button) => {
   button.addEventListener("click", () => {
-    const targetId = button.dataset.target;
-    const passwordInput = document.getElementById(targetId);
+    const passwordInput = document.getElementById(
+      button.dataset.target
+    );
 
     if (!passwordInput) return;
 
@@ -160,17 +199,32 @@ async function displayDashboard(user) {
 
   if (!profile) {
     await logoutUser();
-
     showWelcomePage();
-
     return;
   }
+
+  const allowedTypes = ["lagos-life", "real-life", "both"];
+
+  if (!allowedTypes.includes(profile.accountType)) {
+    await logoutUser();
+    showWelcomePage();
+    showMessage("We couldn't verify your account type. Please contact support.");
+    return;
+  }
+
+  // APPLY THE USER'S ACCOUNT THEME
+  document.body.dataset.accountType = profile.accountType;
 
   const greeting = document.getElementById("userGreeting");
 
   if (greeting) {
+    const displayName =
+      profile.accountType === "real-life"
+        ? profile.websiteUsername
+        : profile.fullName || profile.websiteUsername;
+
     greeting.textContent =
-      `Welcome, ${profile.fullName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
+      `Welcome, ${displayName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
   }
 
   if (welcomeSection) welcomeSection.hidden = true;
@@ -178,15 +232,6 @@ async function displayDashboard(user) {
   if (loginSection) loginSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = false;
 }
-
-// FORM NAVIGATION
-showLoginButton?.addEventListener("click", showLoginForm);
-showRegisterButton?.addEventListener("click", showRegisterForm);
-
-loginRegisterLink?.addEventListener("click", (event) => {
-  event.preventDefault();
-  showRegisterForm();
-});
 
 // FORGOT PASSWORD
 forgotPasswordButton?.addEventListener("click", async () => {
@@ -210,13 +255,9 @@ forgotPasswordButton?.addEventListener("click", async () => {
       "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
     );
   } catch (error) {
-    if (error.code === "auth/invalid-email") {
-      showMessage("Please enter a valid email address.");
-    } else if (error.code === "auth/too-many-requests") {
-      showMessage("Too many attempts. Please try again later.");
-    } else {
-      showMessage("Unable to send the reset email. Please try again.");
-    }
+    showMessage(
+      "Unable to send the reset email. Please try again."
+    );
   } finally {
     forgotPasswordButton.disabled = false;
     forgotPasswordButton.textContent = "Forgot Password?";
@@ -253,7 +294,7 @@ registerForm?.addEventListener("submit", async (event) => {
     const user = await registerUser(data);
 
     registerForm.reset();
-    updateGameUsernameRequirement();
+    updateAccountTypeRequirements();
 
     await displayDashboard(user);
 
@@ -302,6 +343,7 @@ logoutButton?.addEventListener("click", async () => {
 
   try {
     await logoutUser();
+    showWelcomePage();
   } catch (error) {
     showMessage("Logout failed. Please try again.");
   } finally {
@@ -326,4 +368,5 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 // INITIAL PAGE SETUP
-updateGameUsernameRequirement();
+updateAccountTypeRequirements();
+  
