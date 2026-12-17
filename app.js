@@ -49,17 +49,9 @@ let dashboardLoading = false;
 
 // FRIENDLY ERROR MESSAGES
 function friendlyError(error, fallback) {
-  const errorMessage = String(error?.message || "");
-
-  const technicalError =
-    errorMessage.startsWith("Firebase:") ||
-    errorMessage.includes("auth/") ||
-    errorMessage.includes("Missing or insufficient permissions") ||
-    errorMessage.includes("PERMISSION_DENIED");
-
-  return technicalError || !errorMessage
-    ? fallback
-    : errorMessage;
+  // Keep technical Firebase and database errors private.
+  console.error("PRIME VATAR diagnostic:", error);
+  return fallback;
 }
 
 // DISPLAY MESSAGES
@@ -232,7 +224,9 @@ async function displayDashboard(user) {
     if (!profile) {
       await logoutUser();
       showWelcomePage();
-      showMessage("Your account profile could not be found. Please log in again.");
+      showMessage(
+        "Your account profile could not be found. Please log in again."
+      );
       return;
     }
 
@@ -245,7 +239,9 @@ async function displayDashboard(user) {
     if (!allowedTypes.includes(profile.accountType)) {
       await logoutUser();
       showWelcomePage();
-      showMessage("We couldn't verify your account type. Please contact support.");
+      showMessage(
+        "We couldn't verify your account type. Please contact support."
+      );
       return;
     }
 
@@ -302,7 +298,10 @@ forgotPasswordButton?.addEventListener("click", async () => {
 
   } catch (error) {
     showMessage(
-      friendlyError(error, "Unable to send the reset email. Please try again.")
+      friendlyError(
+        error,
+        "Unable to send the reset email. Please try again."
+      )
     );
 
   } finally {
@@ -347,7 +346,10 @@ registerForm?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      friendlyError(error, "Registration failed. Please try again.")
+      friendlyError(
+        error,
+        "Registration failed. Please try again."
+      )
     );
 
   } finally {
@@ -378,7 +380,10 @@ loginForm?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      friendlyError(error, "Login failed. Please check your details.")
+      friendlyError(
+        error,
+        "Login failed. Please check your details."
+      )
     );
 
   } finally {
@@ -396,7 +401,9 @@ logoutButton?.addEventListener("click", async () => {
     showWelcomePage();
 
   } catch (error) {
-    showMessage("Logout failed. Please try again.");
+    showMessage(
+      friendlyError(error, "Logout failed. Please try again.")
+    );
 
   } finally {
     logoutButton.disabled = false;
@@ -416,6 +423,8 @@ onAuthStateChanged(auth, async (user) => {
     await displayDashboard(user);
 
   } catch (error) {
+    console.error("Dashboard loading diagnostic:", error);
+
     hideMainSections();
 
     if (loginSection) {
@@ -426,51 +435,8 @@ onAuthStateChanged(auth, async (user) => {
     if (registerForm) registerForm.hidden = true;
 
     showMessage(
-      friendlyError(error, "Unable to load your dashboard. Please try again.")
+      "Unable to load your dashboard. Please try again."
     );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-y again.");
-
-  } finally {
-    logoutButton.disabled = false;
-  }
-});
-
-// FIREBASE AUTHENTICATION STATE
-onAuthStateChanged(auth, async (user) => {
-  if (registrationInProgress || dashboardLoading) return;
-
-  if (!user) {
-    showWelcomePage();
-    return;
-  }
-
-  try {
-    await displayDashboard(user);
-
-  } catch (error) {
-    hideMainSections();
-
-    if (loginSection) {
-      loginSection.hidden = false;
-    }
-
-    if (loginForm) loginForm.hidden = false;
-    if (registerForm) registerForm.hidden = true;
-
-    showMessage(
-      friendlyError(error, "Unable to load your dashboard. Please try again.")
-    );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-ease try again.");
   }
 });
 
