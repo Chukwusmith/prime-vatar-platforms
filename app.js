@@ -45,15 +45,31 @@ const gameUsernameInput = document.getElementById("gameUsername");
 const fullNameInput = document.getElementById("fullName");
 
 let registrationInProgress = false;
+let dashboardLoading = false;
 
-// DISPLAY FRIENDLY MESSAGES
+// FRIENDLY ERROR MESSAGES
+function friendlyError(error, fallback) {
+  const errorMessage = String(error?.message || "");
+
+  const technicalError =
+    errorMessage.startsWith("Firebase:") ||
+    errorMessage.includes("auth/") ||
+    errorMessage.includes("Missing or insufficient permissions") ||
+    errorMessage.includes("PERMISSION_DENIED");
+
+  return technicalError || !errorMessage
+    ? fallback
+    : errorMessage;
+}
+
+// DISPLAY MESSAGES
 function showMessage(text) {
   if (message) {
     message.textContent = text;
   }
 }
 
-// GET INPUT VALUE SAFELY
+// GET INPUT VALUE
 function getValue(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
@@ -63,34 +79,44 @@ function clearAccountTheme() {
   document.body.removeAttribute("data-account-type");
 }
 
-// SHOW LANDING PAGE
-function showWelcomePage() {
-  clearAccountTheme();
-
-  if (welcomeSection) welcomeSection.hidden = false;
+// HIDE ALL MAIN SECTIONS
+function hideMainSections() {
+  if (welcomeSection) welcomeSection.hidden = true;
   if (authChoiceSection) authChoiceSection.hidden = true;
   if (loginSection) loginSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = true;
+}
+
+// SHOW LANDING PAGE
+function showWelcomePage() {
+  clearAccountTheme();
+  hideMainSections();
+
+  if (welcomeSection) {
+    welcomeSection.hidden = false;
+  }
 
   showMessage("");
 }
 
 // SHOW REGISTER / LOGIN CHOICES
 function showAuthChoices() {
-  if (welcomeSection) welcomeSection.hidden = true;
-  if (authChoiceSection) authChoiceSection.hidden = false;
-  if (loginSection) loginSection.hidden = true;
-  if (dashboardSection) dashboardSection.hidden = true;
+  hideMainSections();
+
+  if (authChoiceSection) {
+    authChoiceSection.hidden = false;
+  }
 
   showMessage("");
 }
 
 // SHOW LOGIN FORM
 function showLoginForm() {
-  if (welcomeSection) welcomeSection.hidden = true;
-  if (authChoiceSection) authChoiceSection.hidden = true;
-  if (loginSection) loginSection.hidden = false;
-  if (dashboardSection) dashboardSection.hidden = true;
+  hideMainSections();
+
+  if (loginSection) {
+    loginSection.hidden = false;
+  }
 
   if (loginForm) loginForm.hidden = false;
   if (registerForm) registerForm.hidden = true;
@@ -103,10 +129,11 @@ function showLoginForm() {
 
 // SHOW REGISTRATION FORM
 function showRegisterForm() {
-  if (welcomeSection) welcomeSection.hidden = true;
-  if (authChoiceSection) authChoiceSection.hidden = true;
-  if (loginSection) loginSection.hidden = false;
-  if (dashboardSection) dashboardSection.hidden = true;
+  hideMainSections();
+
+  if (loginSection) {
+    loginSection.hidden = false;
+  }
 
   if (loginForm) loginForm.hidden = true;
   if (registerForm) registerForm.hidden = false;
@@ -120,11 +147,15 @@ function showRegisterForm() {
 
 // PAGE NAVIGATION
 joinNowButton?.addEventListener("click", showAuthChoices);
+
 chooseRegisterButton?.addEventListener("click", showRegisterForm);
+
 chooseLoginButton?.addEventListener("click", showLoginForm);
+
 backToWelcomeButton?.addEventListener("click", showWelcomePage);
 
 showLoginButton?.addEventListener("click", showLoginForm);
+
 showRegisterButton?.addEventListener("click", showRegisterForm);
 
 loginRegisterLink?.addEventListener("click", (event) => {
@@ -147,13 +178,9 @@ function updateAccountTypeRequirements() {
   if (gameUsernameInput) {
     gameUsernameInput.required = needsGameUsername;
 
-    if (!needsGameUsername) {
-      gameUsernameInput.value = "";
-      gameUsernameInput.placeholder =
-        "Not required for Real Life accounts";
-    } else {
-      gameUsernameInput.placeholder = "Example: AlexLife";
-    }
+    gameUsernameInput.placeholder = needsGameUsername
+      ? "Example: AlexLife"
+      : "Not required for Real Life accounts";
   }
 
   if (fullNameInput) {
@@ -195,42 +222,60 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
 
 // DISPLAY DASHBOARD
 async function displayDashboard(user) {
-  const profile = await getUserProfile(user.uid);
+  if (dashboardLoading) return;
 
-  if (!profile) {
-    await logoutUser();
-    showWelcomePage();
-    return;
+  dashboardLoading = true;
+
+  try {
+    const profile = await getUserProfile(user.uid);
+
+    if (!profile) {
+      await logoutUser();
+      showWelcomePage();
+      showMessage("Your account profile could not be found. Please log in again.");
+      return;
+    }
+
+    const allowedTypes = [
+      "lagos-life",
+      "real-life",
+      "both"
+    ];
+
+    if (!allowedTypes.includes(profile.accountType)) {
+      await logoutUser();
+      showWelcomePage();
+      showMessage("We couldn't verify your account type. Please contact support.");
+      return;
+    }
+
+    // APPLY ACCOUNT COLOUR THEME
+    document.body.dataset.accountType = profile.accountType;
+
+    // PERSONALISE DASHBOARD GREETING
+    const greeting = document.getElementById("userGreeting");
+
+    if (greeting) {
+      const displayName =
+        profile.accountType === "real-life"
+          ? profile.websiteUsername
+          : profile.fullName || profile.websiteUsername;
+
+      greeting.textContent =
+        `Welcome, ${displayName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
+    }
+
+    hideMainSections();
+
+    if (dashboardSection) {
+      dashboardSection.hidden = false;
+    }
+
+    showMessage("");
+
+  } finally {
+    dashboardLoading = false;
   }
-
-  const allowedTypes = ["lagos-life", "real-life", "both"];
-
-  if (!allowedTypes.includes(profile.accountType)) {
-    await logoutUser();
-    showWelcomePage();
-    showMessage("We couldn't verify your account type. Please contact support.");
-    return;
-  }
-
-  // APPLY THE USER'S ACCOUNT THEME
-  document.body.dataset.accountType = profile.accountType;
-
-  const greeting = document.getElementById("userGreeting");
-
-  if (greeting) {
-    const displayName =
-      profile.accountType === "real-life"
-        ? profile.websiteUsername
-        : profile.fullName || profile.websiteUsername;
-
-    greeting.textContent =
-      `Welcome, ${displayName}! Your PRIME VATAR username is ${profile.websiteUsername}.`;
-  }
-
-  if (welcomeSection) welcomeSection.hidden = true;
-  if (authChoiceSection) authChoiceSection.hidden = true;
-  if (loginSection) loginSection.hidden = true;
-  if (dashboardSection) dashboardSection.hidden = false;
 }
 
 // FORGOT PASSWORD
@@ -254,10 +299,12 @@ forgotPasswordButton?.addEventListener("click", async () => {
     showMessage(
       "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
     );
+
   } catch (error) {
     showMessage(
-      "Unable to send the reset email. Please try again."
+      friendlyError(error, "Unable to send the reset email. Please try again.")
     );
+
   } finally {
     forgotPasswordButton.disabled = false;
     forgotPasswordButton.textContent = "Forgot Password?";
@@ -300,8 +347,9 @@ registerForm?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      error.message || "Registration failed. Please try again."
+      friendlyError(error, "Registration failed. Please try again.")
     );
+
   } finally {
     registrationInProgress = false;
     registerButton.disabled = false;
@@ -321,7 +369,8 @@ loginForm?.addEventListener("submit", async (event) => {
   showMessage("");
 
   const email = getValue("loginEmail");
-  const password = document.getElementById("loginPassword")?.value || "";
+  const password =
+    document.getElementById("loginPassword")?.value || "";
 
   try {
     await loginUser(email, password);
@@ -329,8 +378,9 @@ loginForm?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      error.message || "Login failed. Please check your details."
+      friendlyError(error, "Login failed. Please check your details.")
     );
+
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "Login";
@@ -344,8 +394,10 @@ logoutButton?.addEventListener("click", async () => {
   try {
     await logoutUser();
     showWelcomePage();
+
   } catch (error) {
     showMessage("Logout failed. Please try again.");
+
   } finally {
     logoutButton.disabled = false;
   }
@@ -353,7 +405,7 @@ logoutButton?.addEventListener("click", async () => {
 
 // FIREBASE AUTHENTICATION STATE
 onAuthStateChanged(auth, async (user) => {
-  if (registrationInProgress) return;
+  if (registrationInProgress || dashboardLoading) return;
 
   if (!user) {
     showWelcomePage();
@@ -362,8 +414,26 @@ onAuthStateChanged(auth, async (user) => {
 
   try {
     await displayDashboard(user);
+
   } catch (error) {
-    showMessage("Unable to load your dashboard. Please try again.");
+    hideMainSections();
+
+    if (loginSection) {
+      loginSection.hidden = false;
+    }
+
+    if (loginForm) loginForm.hidden = false;
+    if (registerForm) registerForm.hidden = true;
+
+    showMessage(
+      friendlyError(error, "Unable to load your dashboard. Please try again.")
+    );
+  }
+});
+
+// INITIAL PAGE SETUP
+updateAccountTypeRequirements();
+ease try again.");
   }
 });
 
