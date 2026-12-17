@@ -1,3 +1,4 @@
+
 :root {
   --red: #c51f36;
   --purple: #68134f;
@@ -5,6 +6,9 @@
   --white: #ffffff;
   --light: #f8f5f8;
   --dark: #241421;
+
+  --account-primary: var(--purple);
+  --account-secondary: var(--gold);
 }
 
 * {
@@ -19,6 +23,25 @@ body {
   color: var(--dark);
   min-height: 100vh;
 }
+
+/* ACCOUNT COLOUR THEMES */
+
+body[data-account-type="lagos-life"] {
+  --account-primary: #c51f36;
+  --account-secondary: #d9ad45;
+}
+
+body[data-account-type="real-life"] {
+  --account-primary: #075b64;
+  --account-secondary: #d9ad45;
+}
+
+body[data-account-type="both"] {
+  --account-primary: #68134f;
+  --account-secondary: #d9ad45;
+}
+
+/* HEADER */
 
 .site-header {
   background: linear-gradient(120deg, var(--purple), var(--red));
@@ -45,17 +68,24 @@ body {
   color: #fff0c7;
 }
 
+/* MAIN CONTAINER */
+
 .main-container {
-  width: min(94%, 680px);
-  margin: 35px auto;
+  width: min(94%, 900px);
+  margin: 25px auto;
 }
 
-/* WELCOME SECTION */
+/* WELCOME / COVER SECTION */
 
 .welcome-section {
   text-align: center;
-  margin-bottom: 25px;
+  min-height: calc(100svh - 150px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   padding: 10px;
+  margin-bottom: 25px;
 }
 
 .welcome-section h2 {
@@ -66,14 +96,17 @@ body {
 }
 
 .cover-button {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  height: min(65svh, 650px);
   padding: 0;
-  margin: 15px auto 22px;
+  margin: 10px auto 18px;
   border: 3px solid var(--gold);
   border-radius: 14px;
   overflow: hidden;
-  background: transparent;
+  background: var(--dark);
   cursor: pointer;
   box-shadow: 0 8px 25px rgba(70, 20, 60, 0.18);
 }
@@ -81,7 +114,8 @@ body {
 .cover-image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 
 .cover-button:focus-visible {
@@ -159,6 +193,8 @@ body {
   background: var(--purple);
   color: var(--white);
 }
+
+/* FORMS */
 
 form h2 {
   color: var(--purple);
@@ -352,7 +388,7 @@ select:focus {
 /* DASHBOARD */
 
 .dashboard-card h2 {
-  color: var(--purple);
+  color: var(--account-primary);
   margin-bottom: 12px;
 }
 
@@ -364,15 +400,16 @@ select:focus {
 }
 
 .wallet {
-  background: linear-gradient(140deg, var(--purple), var(--red));
+  background: var(--account-primary);
   color: var(--white);
   padding: 20px 12px;
+  border: 1px solid var(--account-secondary);
   border-radius: 12px;
   text-align: center;
 }
 
 .wallet h3 {
-  color: var(--gold);
+  color: var(--account-secondary);
   font-size: 13px;
   margin-bottom: 12px;
 }
@@ -385,7 +422,8 @@ select:focus {
 
 .feature-button {
   margin-top: 12px;
-  border: 1px solid var(--gold);
+  background: var(--account-primary);
+  border: 1px solid var(--account-secondary);
 }
 
 .logout-button {
@@ -418,7 +456,8 @@ footer p:last-child {
 
 @media (max-width: 480px) {
   .main-container {
-    margin: 22px auto;
+    width: 96%;
+    margin: 15px auto;
   }
 
   .auth-card,
@@ -426,11 +465,19 @@ footer p:last-child {
     padding: 19px;
   }
 
+  .welcome-section {
+    min-height: calc(100svh - 120px);
+  }
+
   .welcome-section h2 {
     font-size: 23px;
+  }
+
+  .cover-button {
+    height: 58svh;
   }
 
   .wallets {
     grid-template-columns: 1fr;
   }
-    }
+}
