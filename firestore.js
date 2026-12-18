@@ -50,12 +50,10 @@ export async function createUserProfile(uid, data = {}) {
   const phone = normalizePhone(data.phone);
   const email = String(data.email || "").trim().toLowerCase();
 
-  // ACCOUNT TYPE
   if (!VALID_ACCOUNT_TYPES.includes(accountType)) {
     throw new Error("Please select a valid account type.");
   }
 
-  // REAL NAME
   if (accountType !== "real-life" && fullName.length < 2) {
     throw new Error("Please enter your real name.");
   }
@@ -64,22 +62,18 @@ export async function createUserProfile(uid, data = {}) {
     throw new Error("Your name is too long.");
   }
 
-  // PRIME VATAR USERNAME
   if (!USERNAME_PATTERN.test(websiteUsername)) {
     throw new Error("Please enter a valid PRIME VATAR username.");
   }
 
-  // PHONE
   if (!phone) {
     throw new Error("Please enter a valid Nigerian mobile phone number.");
   }
 
-  // EMAIL
   if (!EMAIL_PATTERN.test(email)) {
     throw new Error("Please enter a valid email address.");
   }
 
-  // LAGOS LIFE USERNAME
   if (accountType !== "real-life" && !gameUsername) {
     throw new Error("Please enter your Lagos Life username.");
   }
@@ -88,7 +82,6 @@ export async function createUserProfile(uid, data = {}) {
     throw new Error("Your Lagos Life username is too long.");
   }
 
-  // USERNAME REFERENCES
   const usernameKey = websiteUsername.toLowerCase();
   const gameUsernameKey = gameUsername.toLowerCase();
 
@@ -101,7 +94,6 @@ export async function createUserProfile(uid, data = {}) {
 
   try {
     await runTransaction(db, async (transaction) => {
-      // READ ALL DOCUMENTS BEFORE WRITING
       const userSnapshot = await transaction.get(userRef);
       const usernameSnapshot = await transaction.get(usernameRef);
 
@@ -111,43 +103,25 @@ export async function createUserProfile(uid, data = {}) {
         gameSnapshot = await transaction.get(gameUsernameRef);
       }
 
-      // CHECK EXISTING PROFILE
       if (userSnapshot.exists()) {
         throw new Error(
           "A profile already exists for this account."
         );
       }
 
-      // CHECK PRIME VATAR USERNAME
       if (usernameSnapshot.exists()) {
         throw new Error(
           "That PRIME VATAR username is already taken."
         );
       }
 
-      // CHECK LAGOS LIFE USERNAME
       if (gameSnapshot?.exists()) {
         throw new Error(
           "That Lagos Life username is already registered."
         );
       }
 
-      // RESERVE PRIME VATAR USERNAME
-      transaction.set(usernameRef, {
-        uid,
-        createdAt: serverTimestamp()
-      });
-
-      // RESERVE LAGOS LIFE USERNAME
-      if (gameUsernameRef) {
-        transaction.set(gameUsernameRef, {
-          uid,
-          createdAt: serverTimestamp()
-        });
-      }
-
-      // CREATE USER PROFILE
-      transaction.set(userRef, {
+      const profileData = {
         uid,
         fullName: accountType === "real-life" ? "" : fullName,
         websiteUsername,
@@ -159,7 +133,21 @@ export async function createUserProfile(uid, data = {}) {
         role: "user",
         decoratorStatus: "not_applied",
         createdAt: serverTimestamp()
+      };
+
+      transaction.set(usernameRef, {
+        uid,
+        createdAt: serverTimestamp()
       });
+
+      if (gameUsernameRef) {
+        transaction.set(gameUsernameRef, {
+          uid,
+          createdAt: serverTimestamp()
+        });
+      }
+
+      transaction.set(userRef, profileData);
     });
 
     return true;
@@ -206,5 +194,4 @@ export async function getUserProfile(uid) {
       "We couldn't load your profile. Please try again."
     );
   }
-  }
-  
+}
