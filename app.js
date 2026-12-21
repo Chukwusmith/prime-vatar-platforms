@@ -18,7 +18,7 @@ import { getUserProfile } from "./firestore.js";
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
 
-const loginSection = document.getElementById("authSection");
+const authSection = document.getElementById("authSection");
 const dashboardSection = document.getElementById("dashboardSection");
 const welcomeSection = document.getElementById("welcomeSection");
 const authChoiceSection = document.getElementById("authChoiceSection");
@@ -47,10 +47,19 @@ const fullNameInput = document.getElementById("fullName");
 let registrationInProgress = false;
 let dashboardLoading = false;
 
-// FRIENDLY ERROR MESSAGES
+// ERROR HANDLING
 function friendlyError(error, fallback) {
-  // Keep technical Firebase and database errors private.
   console.error("PRIME VATAR diagnostic:", error);
+
+  // Show messages deliberately created by our own application.
+  if (
+    error instanceof Error &&
+    !error.code &&
+    error.message
+  ) {
+    return error.message;
+  }
+
   return fallback;
 }
 
@@ -71,11 +80,11 @@ function clearAccountTheme() {
   document.body.removeAttribute("data-account-type");
 }
 
-// HIDE ALL MAIN SECTIONS
+// HIDE MAIN SECTIONS
 function hideMainSections() {
   if (welcomeSection) welcomeSection.hidden = true;
   if (authChoiceSection) authChoiceSection.hidden = true;
-  if (loginSection) loginSection.hidden = true;
+  if (authSection) authSection.hidden = true;
   if (dashboardSection) dashboardSection.hidden = true;
 }
 
@@ -91,7 +100,7 @@ function showWelcomePage() {
   showMessage("");
 }
 
-// SHOW REGISTER / LOGIN CHOICES
+// SHOW AUTHENTICATION CHOICES
 function showAuthChoices() {
   hideMainSections();
 
@@ -106,10 +115,7 @@ function showAuthChoices() {
 function showLoginForm() {
   hideMainSections();
 
-  if (loginSection) {
-    loginSection.hidden = false;
-  }
-
+  if (authSection) authSection.hidden = false;
   if (loginForm) loginForm.hidden = false;
   if (registerForm) registerForm.hidden = true;
 
@@ -123,10 +129,7 @@ function showLoginForm() {
 function showRegisterForm() {
   hideMainSections();
 
-  if (loginSection) {
-    loginSection.hidden = false;
-  }
-
+  if (authSection) authSection.hidden = false;
   if (loginForm) loginForm.hidden = true;
   if (registerForm) registerForm.hidden = false;
 
@@ -191,7 +194,7 @@ accountTypeInput?.addEventListener(
   updateAccountTypeRequirements
 );
 
-// SHOW OR HIDE PASSWORD
+// PASSWORD VISIBILITY
 document.querySelectorAll(".password-toggle").forEach((button) => {
   button.addEventListener("click", () => {
     const passwordInput = document.getElementById(
@@ -200,21 +203,21 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
 
     if (!passwordInput) return;
 
-    const isHidden = passwordInput.type === "password";
+    const showPassword = passwordInput.type === "password";
 
-    passwordInput.type = isHidden ? "text" : "password";
-    button.textContent = isHidden ? "Hide" : "Show";
+    passwordInput.type = showPassword ? "text" : "password";
+    button.textContent = showPassword ? "Hide" : "Show";
 
     button.setAttribute(
       "aria-label",
-      isHidden ? "Hide password" : "Show password"
+      showPassword ? "Hide password" : "Show password"
     );
   });
 });
 
 // DISPLAY DASHBOARD
 async function displayDashboard(user) {
-  if (dashboardLoading) return;
+  if (!user || dashboardLoading) return;
 
   dashboardLoading = true;
 
@@ -222,12 +225,9 @@ async function displayDashboard(user) {
     const profile = await getUserProfile(user.uid);
 
     if (!profile) {
-      await logoutUser();
-      showWelcomePage();
-      showMessage(
-        "Your account profile could not be found. Please log in again."
+      throw new Error(
+        "Your account profile could not be found. Please contact support."
       );
-      return;
     }
 
     const allowedTypes = [
@@ -237,18 +237,13 @@ async function displayDashboard(user) {
     ];
 
     if (!allowedTypes.includes(profile.accountType)) {
-      await logoutUser();
-      showWelcomePage();
-      showMessage(
-        "We couldn't verify your account type. Please contact support."
+      throw new Error(
+        "Your account information could not be verified. Please contact support."
       );
-      return;
     }
 
-    // APPLY ACCOUNT COLOUR THEME
     document.body.dataset.accountType = profile.accountType;
 
-    // PERSONALISE DASHBOARD GREETING
     const greeting = document.getElementById("userGreeting");
 
     if (greeting) {
@@ -285,7 +280,7 @@ forgotPasswordButton?.addEventListener("click", async () => {
   }
 
   forgotPasswordButton.disabled = true;
-  forgotPasswordButton.textContent = "Sending reset email...";
+  forgotPasswordButton.textContent = "Sending...";
 
   showMessage("");
 
@@ -293,7 +288,7 @@ forgotPasswordButton?.addEventListener("click", async () => {
     await resetUserPassword(email);
 
     showMessage(
-      "If an account matches that email, a password reset email will be sent. Check your inbox and spam folder."
+      "If an account matches that email, a reset email will be sent. Check your inbox and spam folder."
     );
 
   } catch (error) {
@@ -376,6 +371,7 @@ loginForm?.addEventListener("submit", async (event) => {
 
   try {
     await loginUser(email, password);
+
     loginForm.reset();
 
   } catch (error) {
@@ -398,11 +394,15 @@ logoutButton?.addEventListener("click", async () => {
 
   try {
     await logoutUser();
+
     showWelcomePage();
 
   } catch (error) {
     showMessage(
-      friendlyError(error, "Logout failed. Please try again.")
+      friendlyError(
+        error,
+        "Logout failed. Please try again."
+      )
     );
 
   } finally {
@@ -411,6 +411,38 @@ logoutButton?.addEventListener("click", async () => {
 });
 
 // FIREBASE AUTHENTICATION STATE
+onAuthStateChanged(auth, async (user) => {
+  if (registrationInProgress || dashboardLoading) return;
+
+  if (!user) {
+    showWelcomePage();
+    return;
+  }
+
+  try {
+    await displayDashboard(user);
+
+  } catch (error) {
+    console.error("Dashboard loading diagnostic:", error);
+
+    hideMainSections();
+
+    if (authSection) authSection.hidden = false;
+    if (loginForm) loginForm.hidden = false;
+    if (registerForm) registerForm.hidden = true;
+
+    showMessage(
+      friendlyError(
+        error,
+        "Unable to load your dashboard. Please try again."
+      )
+    );
+  }
+});
+
+// INITIAL PAGE SETUP
+updateAccountTypeRequirements();
+NTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress || dashboardLoading) return;
 
