@@ -16,13 +16,13 @@ import {
 
 import { createUserProfile } from "./firestore.js";
 
-// FRIENDLY FIREBASE ERROR MESSAGES
+// FIREBASE ERROR MESSAGES
 function getFriendlyAuthError(error, action) {
   const code = error?.code || "";
 
   if (action === "register") {
     if (code === "auth/email-already-in-use") {
-      return "Unable to create your account with these details. Please try another email address.";
+      return "This email address is already registered. Please log in instead.";
     }
 
     if (code === "auth/invalid-email") {
@@ -31,6 +31,10 @@ function getFriendlyAuthError(error, action) {
 
     if (code === "auth/weak-password") {
       return "Please choose a stronger password.";
+    }
+
+    if (code === "auth/too-many-requests") {
+      return "Too many attempts. Please try again later.";
     }
 
     return "Registration failed. Please try again.";
@@ -70,7 +74,6 @@ function getFriendlyAuthError(error, action) {
 
 // REGISTER USER
 export async function registerUser(data) {
-  // CHECK REGISTRATION INFORMATION
   const validationError = validateRegistration(data);
 
   if (validationError) {
@@ -84,7 +87,7 @@ export async function registerUser(data) {
   let user = null;
 
   try {
-    // CREATE FIREBASE AUTH ACCOUNT
+    // CREATE AUTHENTICATION ACCOUNT
     const credentials = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -93,13 +96,12 @@ export async function registerUser(data) {
 
     user = credentials.user;
 
-    // SAVE USER PROFILE
-    // Passwords are never stored in Firestore.
+    // CREATE FIRESTORE PROFILE
     await createUserProfile(user.uid, {
-      fullName: data.fullName,
-      websiteUsername: data.websiteUsername,
-      gameUsername: data.gameUsername || "",
-      phone: data.phone,
+      fullName: String(data.fullName || "").trim(),
+      websiteUsername: String(data.websiteUsername || "").trim(),
+      gameUsername: String(data.gameUsername || "").trim(),
+      phone: String(data.phone || "").trim(),
       email,
       accountType: data.accountType
     });
@@ -107,23 +109,33 @@ export async function registerUser(data) {
     return user;
 
   } catch (error) {
+    console.error("Registration diagnostic:", error);
 
-    // CLEAN UP AUTH ACCOUNT IF PROFILE CREATION FAILED
+    // REMOVE AUTH ACCOUNT IF PROFILE CREATION FAILED
     if (user) {
       try {
         await deleteUser(user);
+
       } catch (cleanupError) {
+        console.error("Account cleanup diagnostic:", cleanupError);
+
+        // Prevent the incomplete account from remaining signed in.
+        try {
+          await signOut(auth);
+        } catch (signOutError) {
+          console.error("Sign-out diagnostic:", signOutError);
+        }
+
         throw new Error(
-          "Your account could not be completed. Please contact support."
+          "Your account setup could not be completed. Please contact support before trying again."
         );
       }
 
       throw new Error(
-        error.message || "Unable to save your profile. Please try again."
+        "Your account profile could not be saved. Please check your details and try again."
       );
     }
 
-    // MAP FIREBASE AUTH ERRORS
     throw new Error(getFriendlyAuthError(error, "register"));
   }
 }
@@ -150,6 +162,8 @@ export async function loginUser(email, password) {
     return credentials.user;
 
   } catch (error) {
+    console.error("Login diagnostic:", error);
+
     throw new Error(getFriendlyAuthError(error, "login"));
   }
 }
@@ -160,11 +174,11 @@ export async function resetUserPassword(email) {
     .trim()
     .toLowerCase();
 
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   if (!cleanEmail) {
     throw new Error("Please enter your email address first.");
   }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailPattern.test(cleanEmail)) {
     throw new Error("Please enter a valid email address.");
@@ -175,6 +189,8 @@ export async function resetUserPassword(email) {
     return true;
 
   } catch (error) {
+    console.error("Password reset diagnostic:", error);
+
     throw new Error(getFriendlyAuthError(error, "reset"));
   }
 }
@@ -186,6 +202,8 @@ export async function logoutUser() {
     return true;
 
   } catch (error) {
+    console.error("Logout diagnostic:", error);
+
     throw new Error("Logout failed. Please try again.");
   }
 }
