@@ -442,6 +442,36 @@ onAuthStateChanged(auth, async (user) => {
 
 // INITIAL PAGE SETUP
 updateAccountTypeRequirements();
+Progress || dashboardLoading) return;
+
+  if (!user) {
+    showWelcomePage();
+    return;
+  }
+
+  try {
+    await displayDashboard(user);
+
+  } catch (error) {
+    console.error("Dashboard loading diagnostic:", error);
+
+    hideMainSections();
+
+    if (authSection) authSection.hidden = false;
+    if (loginForm) loginForm.hidden = false;
+    if (registerForm) registerForm.hidden = true;
+
+    showMessage(
+      friendlyError(
+        error,
+        "Unable to load your dashboard. Please try again."
+      )
+    );
+  }
+});
+
+// INITIAL PAGE SETUP
+updateAccountTypeRequirements();
 NTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress || dashboardLoading) return;
