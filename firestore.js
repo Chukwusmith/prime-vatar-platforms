@@ -19,7 +19,11 @@ const VALID_ACCOUNT_TYPES = [
 
 // NORMALIZE NIGERIAN PHONE NUMBERS
 function normalizePhone(phone) {
-  const cleaned = String(phone || "").replace(/[\s()-]/g, "");
+  if (typeof phone !== "string") {
+    return null;
+  }
+
+  const cleaned = phone.trim().replace(/[\s()-]/g, "");
 
   if (/^0(?:70|80|81|90|91)\d{8}$/.test(cleaned)) {
     return "+234" + cleaned.slice(1);
@@ -34,59 +38,94 @@ function normalizePhone(phone) {
 
 // CREATE USER PROFILE
 export async function createUserProfile(uid, data = {}) {
-  if (!uid || !data || typeof data !== "object" || Array.isArray(data)) {
+  if (
+    typeof uid !== "string" ||
+    !uid.trim() ||
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
     throw new Error("Please check your registration details.");
   }
 
   const accountType = data.accountType;
 
-  const fullName = String(data.fullName || "").trim();
-  const websiteUsername = String(data.websiteUsername || "").trim();
+  const fullName =
+    typeof data.fullName === "string"
+      ? data.fullName.trim()
+      : "";
+
+  const websiteUsername =
+    typeof data.websiteUsername === "string"
+      ? data.websiteUsername.trim()
+      : "";
+
   const gameUsername =
     accountType === "real-life"
       ? ""
-      : String(data.gameUsername || "").trim();
+      : typeof data.gameUsername === "string"
+        ? data.gameUsername.trim()
+        : "";
 
   const phone = normalizePhone(data.phone);
-  const email = String(data.email || "").trim().toLowerCase();
 
+  const email =
+    typeof data.email === "string"
+      ? data.email.trim().toLowerCase()
+      : "";
+
+  // ACCOUNT TYPE
   if (!VALID_ACCOUNT_TYPES.includes(accountType)) {
     throw new Error("Please select a valid account type.");
   }
 
-  if (accountType !== "real-life" && fullName.length < 2) {
-    throw new Error("Please enter your real name.");
+  // FULL NAME
+  if (accountType !== "real-life") {
+    if (fullName.length < 2 || fullName.length > 80) {
+      throw new Error(
+        "Your full name must be between 2 and 80 characters."
+      );
+    }
   }
 
-  if (fullName.length > 80) {
-    throw new Error("Your name is too long.");
-  }
-
+  // WEBSITE USERNAME
   if (!USERNAME_PATTERN.test(websiteUsername)) {
-    throw new Error("Please enter a valid PRIME VATAR username.");
+    throw new Error(
+      "Your PRIME VATAR username must contain 3–20 letters, numbers or underscores."
+    );
   }
 
+  // LAGOS LIFE USERNAME
+  if (accountType !== "real-life") {
+    if (!USERNAME_PATTERN.test(gameUsername)) {
+      throw new Error(
+        "Your Lagos Life username must contain 3–20 letters, numbers or underscores."
+      );
+    }
+  }
+
+  // PHONE NUMBER
   if (!phone) {
-    throw new Error("Please enter a valid Nigerian mobile phone number.");
+    throw new Error(
+      "Please enter a valid Nigerian mobile phone number."
+    );
   }
 
+  // EMAIL
   if (!EMAIL_PATTERN.test(email)) {
     throw new Error("Please enter a valid email address.");
-  }
-
-  if (accountType !== "real-life" && !gameUsername) {
-    throw new Error("Please enter your Lagos Life username.");
-  }
-
-  if (gameUsername.length > 40) {
-    throw new Error("Your Lagos Life username is too long.");
   }
 
   const usernameKey = websiteUsername.toLowerCase();
   const gameUsernameKey = gameUsername.toLowerCase();
 
   const userRef = doc(db, "users", uid);
-  const usernameRef = doc(db, "usernames", usernameKey);
+
+  const usernameRef = doc(
+    db,
+    "usernames",
+    usernameKey
+  );
 
   const gameUsernameRef = gameUsername
     ? doc(db, "lagosLifeUsernames", gameUsernameKey)
@@ -94,6 +133,7 @@ export async function createUserProfile(uid, data = {}) {
 
   try {
     await runTransaction(db, async (transaction) => {
+      // READ ALL DOCUMENTS BEFORE WRITING
       const userSnapshot = await transaction.get(userRef);
       const usernameSnapshot = await transaction.get(usernameRef);
 
@@ -103,18 +143,21 @@ export async function createUserProfile(uid, data = {}) {
         gameSnapshot = await transaction.get(gameUsernameRef);
       }
 
+      // CHECK EXISTING PROFILE
       if (userSnapshot.exists()) {
         throw new Error(
           "A profile already exists for this account."
         );
       }
 
+      // CHECK WEBSITE USERNAME
       if (usernameSnapshot.exists()) {
         throw new Error(
           "That PRIME VATAR username is already taken."
         );
       }
 
+      // CHECK LAGOS LIFE USERNAME
       if (gameSnapshot?.exists()) {
         throw new Error(
           "That Lagos Life username is already registered."
@@ -135,11 +178,13 @@ export async function createUserProfile(uid, data = {}) {
         createdAt: serverTimestamp()
       };
 
+      // RESERVE WEBSITE USERNAME
       transaction.set(usernameRef, {
         uid,
         createdAt: serverTimestamp()
       });
 
+      // RESERVE LAGOS LIFE USERNAME WHEN REQUIRED
       if (gameUsernameRef) {
         transaction.set(gameUsernameRef, {
           uid,
@@ -147,6 +192,7 @@ export async function createUserProfile(uid, data = {}) {
         });
       }
 
+      // CREATE USER PROFILE
       transaction.set(userRef, profileData);
     });
 
@@ -159,11 +205,14 @@ export async function createUserProfile(uid, data = {}) {
       "That Lagos Life username is already registered."
     ];
 
-    if (knownErrors.includes(error.message)) {
+    if (knownErrors.includes(error?.message)) {
       throw error;
     }
 
-    console.error("PRIME VATAR profile creation error:", error);
+    console.error(
+      "PRIME VATAR profile creation error:",
+      error
+    );
 
     throw new Error(
       "We couldn't save your profile. Please try again."
@@ -173,12 +222,13 @@ export async function createUserProfile(uid, data = {}) {
 
 // GET USER PROFILE
 export async function getUserProfile(uid) {
-  if (!uid) {
+  if (typeof uid !== "string" || !uid.trim()) {
     throw new Error("User account could not be verified.");
   }
 
   try {
     const userRef = doc(db, "users", uid);
+
     const snapshot = await getDoc(userRef);
 
     if (!snapshot.exists()) {
@@ -188,7 +238,10 @@ export async function getUserProfile(uid) {
     return snapshot.data();
 
   } catch (error) {
-    console.error("PRIME VATAR profile loading error:", error);
+    console.error(
+      "PRIME VATAR profile loading error:",
+      error
+    );
 
     throw new Error(
       "We couldn't load your profile. Please try again."
