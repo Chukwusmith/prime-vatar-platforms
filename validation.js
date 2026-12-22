@@ -9,7 +9,7 @@ const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const PHONE_PATTERN =
-  /^(?:(?:070|080|081|090|091)\d{7}|(?:\+234)(?:70|80|81|90|91)\d{7})$/;
+  /^(?:(?:070|080|081|090|091)\d{8}|(?:\+234)(?:70|80|81|90|91)\d{8})$/;
 
 function cleanText(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -21,7 +21,6 @@ function normalizePhone(value) {
 
 export function validateRegistration(data = {}) {
   const accountType = cleanText(data.accountType);
-
   const fullName = cleanText(data.fullName);
   const websiteUsername = cleanText(data.websiteUsername);
   const gameUsername = cleanText(data.gameUsername);
@@ -35,14 +34,11 @@ export function validateRegistration(data = {}) {
     return "Please select a valid account type.";
   }
 
-  if (accountType !== "real-life" && !fullName) {
+  if (accountType !== "real-life" && fullName.length < 2) {
     return "Please enter your full name.";
   }
 
-  if (
-    accountType !== "real-life" &&
-    fullName.length > 100
-  ) {
+  if (fullName.length > 80) {
     return "Your full name is too long.";
   }
 
