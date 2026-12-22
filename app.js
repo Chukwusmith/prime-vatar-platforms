@@ -51,7 +51,6 @@ let dashboardLoading = false;
 function friendlyError(error, fallback) {
   console.error("PRIME VATAR diagnostic:", error);
 
-  // Show messages deliberately created by our own application.
   if (
     error instanceof Error &&
     !error.code &&
@@ -366,6 +365,7 @@ loginForm?.addEventListener("submit", async (event) => {
   showMessage("");
 
   const email = getValue("loginEmail");
+
   const password =
     document.getElementById("loginPassword")?.value || "";
 
@@ -413,6 +413,36 @@ logoutButton?.addEventListener("click", async () => {
 // FIREBASE AUTHENTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (registrationInProgress || dashboardLoading) return;
+
+  if (!user) {
+    showWelcomePage();
+    return;
+  }
+
+  try {
+    await displayDashboard(user);
+
+  } catch (error) {
+    console.error("Dashboard loading diagnostic:", error);
+
+    hideMainSections();
+
+    if (authSection) authSection.hidden = false;
+    if (loginForm) loginForm.hidden = false;
+    if (registerForm) registerForm.hidden = true;
+
+    showMessage(
+      friendlyError(
+        error,
+        "Unable to load your dashboard. Please try again."
+      )
+    );
+  }
+});
+
+// INITIAL PAGE SETUP
+updateAccountTypeRequirements();
+Progress || dashboardLoading) return;
 
   if (!user) {
     showWelcomePage();
