@@ -86,7 +86,7 @@ export async function registerUser(data) {
       gameUsername: data.gameUsername?.trim() || "",
       accountType: data.accountType,
       phone: data.phone.trim(),
-      email,
+      email
     });
 
     return user;
@@ -140,14 +140,17 @@ export async function loginUser(email, password) {
 
 // RESET PASSWORD
 export async function resetUserPassword(email) {
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail =
+    typeof email === "string" ? email.trim().toLowerCase() : "";
 
-  const validationError = validateLogin(cleanEmail, "temporary-password");
+  if (!cleanEmail) {
+    throw new Error("Please enter your email address.");
+  }
 
-  if (validationError && validationError !== null) {
-    if (!cleanEmail) {
-      throw new Error("Please enter your email address.");
-    }
+  const validationError = validateLogin(cleanEmail, "reset-check");
+
+  if (validationError) {
+    throw new Error(validationError);
   }
 
   try {
@@ -162,6 +165,7 @@ export async function logoutUser() {
   try {
     await signOut(auth);
   } catch (error) {
+    console.error("Logout failed:", error);
     throw new Error("Unable to log out. Please try again.");
   }
 }
