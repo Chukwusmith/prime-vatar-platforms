@@ -1,85 +1,9 @@
 
-:root {
-  --red: #c51f36;
-  --purple: #68134f;
-  --gold: #d9ad45;
-  --white: #ffffff;
-  --light: #f8f5f8;
-  --dark: #241421;
-
-  --account-primary: var(--purple);
-  --account-secondary: var(--gold);
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(135deg, #fff8f5, #f3eaf4);
-  color: var(--dark);
-  min-height: 100vh;
-}
-
-/* ACCOUNT COLOUR THEMES */
-
-body[data-account-type="lagos-life"] {
-  --account-primary: #c51f36;
-  --account-secondary: #d9ad45;
-}
-
-body[data-account-type="real-life"] {
-  --account-primary: #075b64;
-  --account-secondary: #d9ad45;
-}
-
-body[data-account-type="both"] {
-  --account-primary: #68134f;
-  --account-secondary: #d9ad45;
-}
-
-/* HEADER */
-
-.site-header {
-  background: linear-gradient(120deg, var(--purple), var(--red));
-  color: var(--white);
-  padding: 25px 16px;
-  text-align: center;
-  border-bottom: 4px solid var(--gold);
-}
-
-.brand h1 {
-  font-size: clamp(28px, 6vw, 42px);
-  letter-spacing: 2px;
-  font-weight: 900;
-}
-
-.brand h1 span {
-  color: var(--gold);
-}
-
-.brand p {
-  font-size: 10px;
-  letter-spacing: 2px;
-  margin-top: 8px;
-  color: #fff0c7;
-}
-
-/* MAIN CONTAINER */
-
-.main-container {
-  width: min(94%, 900px);
-  margin: 25px auto;
-}
-
-/* WELCOME / COVER SECTION */
+/* FULL-PAGE WELCOME / COVER SECTION */
 
 .welcome-section {
   text-align: center;
-  min-height: calc(100svh - 150px);
+  min-height: calc(100svh - 110px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -95,12 +19,14 @@ body[data-account-type="both"] {
   font-weight: 900;
 }
 
+/* FULL-PAGE COVER IMAGE */
+
 .cover-button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: min(65svh, 650px);
+  min-height: 70svh;
   padding: 0;
   margin: 10px auto 18px;
   border: 3px solid var(--gold);
@@ -114,8 +40,9 @@ body[data-account-type="both"] {
 .cover-image {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 70svh;
   object-fit: contain;
+  object-position: center;
 }
 
 .cover-button:focus-visible {
@@ -127,357 +54,46 @@ body[data-account-type="both"] {
   transform: scale(0.99);
 }
 
-.welcome-section h3 {
-  color: var(--red);
-  font-size: clamp(19px, 4vw, 25px);
-  line-height: 1.4;
-  margin-bottom: 12px;
-  font-weight: 900;
-}
+/* JOIN & EARN BUTTON */
 
-.welcome-section p {
-  line-height: 1.8;
-  color: #665965;
-  font-size: 15px;
-}
-
-.welcome-section .welcome-subtitle {
-  color: var(--purple);
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.welcome-section .welcome-tagline {
-  color: #997326;
-  font-weight: 900;
-  letter-spacing: 1px;
-  margin-top: 14px;
-}
-
-/* AUTHENTICATION AND DASHBOARD CARDS */
-
-.auth-card,
-.dashboard-card {
-  background: var(--white);
-  border-radius: 18px;
-  padding: 25px;
-  box-shadow: 0 8px 30px rgba(70, 20, 60, 0.10);
-  border: 1px solid #eee1eb;
-}
-
-.auth-card > h2 {
-  color: var(--purple);
-  text-align: center;
-}
-
-.auth-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.tab {
-  flex: 1;
-  border: 1px solid var(--purple);
-  background: var(--white);
-  color: var(--purple);
-  padding: 12px;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.tab.active {
-  background: var(--purple);
-  color: var(--white);
-}
-
-/* FORMS */
-
-form h2 {
-  color: var(--purple);
-  margin-bottom: 20px;
-  font-size: 23px;
-}
-
-label {
+.join-earn-button {
   display: block;
-  margin: 15px 0 7px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #433341;
-}
-
-input,
-select {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #d9cbd7;
-  border-radius: 8px;
-  font-size: 15px;
-  outline: none;
-  background: #fff;
-}
-
-input::placeholder {
-  color: #8b7e89;
-  opacity: 1;
-  font-size: 13px;
-}
-
-input:focus,
-select:focus {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 3px rgba(104, 19, 79, 0.10);
-}
-
-/* PASSWORD SHOW / HIDE */
-
-.password-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.password-field input {
-  padding-right: 65px;
-}
-
-.password-toggle {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: transparent;
-  color: var(--purple);
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-  padding: 8px 4px;
-}
-
-.password-toggle:hover {
-  color: var(--red);
-}
-
-/* POLICY ACCEPTANCE */
-
-.policy-box {
-  margin-top: 20px;
-  padding: 14px;
-  background: #fbf7fb;
-  border: 1px solid #e7d9e5;
-  border-radius: 9px;
-}
-
-.policy-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0;
-  line-height: 1.7;
-  font-size: 13px;
-}
-
-.policy-label input {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin-top: 3px;
-  accent-color: var(--purple);
-}
-
-.policy-label a {
-  color: var(--purple);
-  font-weight: bold;
-}
-
-/* FORGOT PASSWORD */
-
-.forgot-password {
-  display: block;
-  margin-top: 12px;
-  margin-left: auto;
-  border: none;
-  background: transparent;
-  color: var(--purple);
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.forgot-password:hover {
-  color: var(--red);
-  text-decoration: underline;
-}
-
-.forgot-password:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* FORM NOTES */
-
-.form-note {
-  margin-top: 15px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #665965;
-  text-align: center;
-}
-
-.form-note a {
-  color: var(--purple);
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.form-note a:hover {
-  text-decoration: underline;
-}
-
-/* BUTTONS */
-
-.primary-button,
-.secondary-button,
-.logout-button,
-.feature-button,
-.back-button {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  margin-top: 22px;
-  border: none;
-  border-radius: 9px;
+  width: min(100%, 420px);
+  padding: 17px;
+  margin: 15px auto 20px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
   background: linear-gradient(110deg, var(--purple), var(--red));
   color: var(--white);
-  font-weight: bold;
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(70, 20, 60, 0.2);
   cursor: pointer;
 }
 
-.secondary-button {
-  background: var(--dark);
+.join-earn-button:active {
+  transform: scale(0.98);
 }
 
-.back-button {
-  background: #eee5ed;
-  color: var(--purple);
-}
-
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* MESSAGES */
-
-.message {
-  margin-bottom: 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--red);
-  overflow-wrap: anywhere;
-}
-
-/* DASHBOARD */
-
-.dashboard-card h2 {
-  color: var(--account-primary);
-  margin-bottom: 12px;
-}
-
-.wallets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 25px 0;
-}
-
-.wallet {
-  background: var(--account-primary);
-  color: var(--white);
-  padding: 20px 12px;
-  border: 1px solid var(--account-secondary);
-  border-radius: 12px;
-  text-align: center;
-}
-
-.wallet h3 {
-  color: var(--account-secondary);
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-
-.wallet p {
-  font-size: 19px;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-
-.feature-button {
-  margin-top: 12px;
-  background: var(--account-primary);
-  border: 1px solid var(--account-secondary);
-}
-
-.logout-button {
-  background: var(--dark);
-}
-
-/* FOOTER */
-
-footer {
-  text-align: center;
-  padding: 25px 12px;
-  color: var(--purple);
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-footer p:last-child {
-  color: #997326;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-/* HIDDEN ELEMENTS */
-
-[hidden] {
-  display: none !important;
-}
-
-/* MOBILE DESIGN */
+/* MOBILE COVER */
 
 @media (max-width: 480px) {
-  .main-container {
-    width: 96%;
-    margin: 15px auto;
-  }
-
-  .auth-card,
-  .dashboard-card {
-    padding: 19px;
-  }
-
   .welcome-section {
     min-height: calc(100svh - 120px);
   }
 
-  .welcome-section h2 {
-    font-size: 23px;
-  }
-
   .cover-button {
-    height: 58svh;
+    min-height: 70svh;
   }
 
-  .wallets {
-    grid-template-columns: 1fr;
+  .cover-image {
+    height: 70svh;
+  }
+
+  .join-earn-button {
+    width: 100%;
   }
 }
