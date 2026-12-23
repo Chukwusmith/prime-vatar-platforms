@@ -51,11 +51,7 @@ let dashboardLoading = false;
 function friendlyError(error, fallback) {
   console.error("PRIME VATAR diagnostic:", error);
 
-  if (
-    error instanceof Error &&
-    !error.code &&
-    error.message
-  ) {
+  if (error instanceof Error && !error.code && error.message) {
     return error.message;
   }
 
@@ -64,22 +60,20 @@ function friendlyError(error, fallback) {
 
 // DISPLAY MESSAGES
 function showMessage(text) {
-  if (message) {
-    message.textContent = text;
-  }
+  if (message) message.textContent = text;
 }
 
-// GET INPUT VALUE
+// INPUT VALUE
 function getValue(id) {
   return document.getElementById(id)?.value?.trim() || "";
 }
 
-// CLEAR ACCOUNT THEME
+// ACCOUNT THEME
 function clearAccountTheme() {
   document.body.removeAttribute("data-account-type");
 }
 
-// HIDE MAIN SECTIONS
+// HIDE ALL MAIN SECTIONS
 function hideMainSections() {
   if (welcomeSection) welcomeSection.hidden = true;
   if (authChoiceSection) authChoiceSection.hidden = true;
@@ -87,30 +81,26 @@ function hideMainSections() {
   if (dashboardSection) dashboardSection.hidden = true;
 }
 
-// SHOW LANDING PAGE
+// LANDING PAGE
 function showWelcomePage() {
   clearAccountTheme();
   hideMainSections();
 
-  if (welcomeSection) {
-    welcomeSection.hidden = false;
-  }
+  if (welcomeSection) welcomeSection.hidden = false;
 
   showMessage("");
 }
 
-// SHOW AUTHENTICATION CHOICES
+// AUTHENTICATION CHOICES
 function showAuthChoices() {
   hideMainSections();
 
-  if (authChoiceSection) {
-    authChoiceSection.hidden = false;
-  }
+  if (authChoiceSection) authChoiceSection.hidden = false;
 
   showMessage("");
 }
 
-// SHOW LOGIN FORM
+// LOGIN PAGE
 function showLoginForm() {
   hideMainSections();
 
@@ -124,7 +114,7 @@ function showLoginForm() {
   showMessage("");
 }
 
-// SHOW REGISTRATION FORM
+// REGISTRATION PAGE
 function showRegisterForm() {
   hideMainSections();
 
@@ -139,7 +129,7 @@ function showRegisterForm() {
   showMessage("");
 }
 
-// PAGE NAVIGATION
+// NAVIGATION
 joinNowButton?.addEventListener("click", showAuthChoices);
 
 chooseRegisterButton?.addEventListener("click", showRegisterForm);
@@ -196,9 +186,7 @@ accountTypeInput?.addEventListener(
 // PASSWORD VISIBILITY
 document.querySelectorAll(".password-toggle").forEach((button) => {
   button.addEventListener("click", () => {
-    const passwordInput = document.getElementById(
-      button.dataset.target
-    );
+    const passwordInput = document.getElementById(button.dataset.target);
 
     if (!passwordInput) return;
 
@@ -206,15 +194,10 @@ document.querySelectorAll(".password-toggle").forEach((button) => {
 
     passwordInput.type = showPassword ? "text" : "password";
     button.textContent = showPassword ? "Hide" : "Show";
-
-    button.setAttribute(
-      "aria-label",
-      showPassword ? "Hide password" : "Show password"
-    );
   });
 });
 
-// DISPLAY DASHBOARD
+// DASHBOARD
 async function displayDashboard(user) {
   if (!user || dashboardLoading) return;
 
@@ -224,21 +207,13 @@ async function displayDashboard(user) {
     const profile = await getUserProfile(user.uid);
 
     if (!profile) {
-      throw new Error(
-        "Your account profile could not be found. Please contact support."
-      );
+      throw new Error("Your account profile could not be found.");
     }
 
-    const allowedTypes = [
-      "lagos-life",
-      "real-life",
-      "both"
-    ];
+    const allowedTypes = ["lagos-life", "real-life", "both"];
 
     if (!allowedTypes.includes(profile.accountType)) {
-      throw new Error(
-        "Your account information could not be verified. Please contact support."
-      );
+      throw new Error("Your account information could not be verified.");
     }
 
     document.body.dataset.accountType = profile.accountType;
@@ -257,9 +232,7 @@ async function displayDashboard(user) {
 
     hideMainSections();
 
-    if (dashboardSection) {
-      dashboardSection.hidden = false;
-    }
+    if (dashboardSection) dashboardSection.hidden = false;
 
     showMessage("");
 
@@ -279,28 +252,22 @@ forgotPasswordButton?.addEventListener("click", async () => {
   }
 
   forgotPasswordButton.disabled = true;
-  forgotPasswordButton.textContent = "Sending...";
-
   showMessage("");
 
   try {
     await resetUserPassword(email);
 
     showMessage(
-      "If an account matches that email, a reset email will be sent. Check your inbox and spam folder."
+      "If an account matches that email, check your inbox and spam folder for a reset email."
     );
 
   } catch (error) {
     showMessage(
-      friendlyError(
-        error,
-        "Unable to send the reset email. Please try again."
-      )
+      friendlyError(error, "Unable to send the reset email.")
     );
 
   } finally {
     forgotPasswordButton.disabled = false;
-    forgotPasswordButton.textContent = "Forgot Password?";
   }
 });
 
@@ -340,10 +307,7 @@ registerForm?.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      friendlyError(
-        error,
-        "Registration failed. Please try again."
-      )
+      friendlyError(error, "Registration failed. Please try again.")
     );
 
   } finally {
@@ -365,21 +329,15 @@ loginForm?.addEventListener("submit", async (event) => {
   showMessage("");
 
   const email = getValue("loginEmail");
-
-  const password =
-    document.getElementById("loginPassword")?.value || "";
+  const password = document.getElementById("loginPassword")?.value || "";
 
   try {
     await loginUser(email, password);
-
     loginForm.reset();
 
   } catch (error) {
     showMessage(
-      friendlyError(
-        error,
-        "Login failed. Please check your details."
-      )
+      friendlyError(error, "Login failed. Please check your details.")
     );
 
   } finally {
@@ -394,15 +352,11 @@ logoutButton?.addEventListener("click", async () => {
 
   try {
     await logoutUser();
-
     showWelcomePage();
 
   } catch (error) {
     showMessage(
-      friendlyError(
-        error,
-        "Logout failed. Please try again."
-      )
+      friendlyError(error, "Logout failed. Please try again.")
     );
 
   } finally {
@@ -432,133 +386,10 @@ onAuthStateChanged(auth, async (user) => {
     if (registerForm) registerForm.hidden = true;
 
     showMessage(
-      friendlyError(
-        error,
-        "Unable to load your dashboard. Please try again."
-      )
+      friendlyError(error, "Unable to load your dashboard. Please try again.")
     );
   }
 });
 
 // INITIAL PAGE SETUP
 updateAccountTypeRequirements();
-elcomePage();
-    return;
-  }
-
-  try {
-    await displayDashboard(user);
-
-  } catch (error) {
-    console.error("Dashboard loading diagnostic:", error);
-
-    hideMainSections();
-
-    if (authSection) authSection.hidden = false;
-    if (loginForm) loginForm.hidden = false;
-    if (registerForm) registerForm.hidden = true;
-
-    showMessage(
-      friendlyError(
-        error,
-        "Unable to load your dashboard. Please try again."
-      )
-    );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-Progress || dashboardLoading) return;
-
-  if (!user) {
-    showWelcomePage();
-    return;
-  }
-
-  try {
-    await displayDashboard(user);
-
-  } catch (error) {
-    console.error("Dashboard loading diagnostic:", error);
-
-    hideMainSections();
-
-    if (authSection) authSection.hidden = false;
-    if (loginForm) loginForm.hidden = false;
-    if (registerForm) registerForm.hidden = true;
-
-    showMessage(
-      friendlyError(
-        error,
-        "Unable to load your dashboard. Please try again."
-      )
-    );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-Progress || dashboardLoading) return;
-
-  if (!user) {
-    showWelcomePage();
-    return;
-  }
-
-  try {
-    await displayDashboard(user);
-
-  } catch (error) {
-    console.error("Dashboard loading diagnostic:", error);
-
-    hideMainSections();
-
-    if (authSection) authSection.hidden = false;
-    if (loginForm) loginForm.hidden = false;
-    if (registerForm) registerForm.hidden = true;
-
-    showMessage(
-      friendlyError(
-        error,
-        "Unable to load your dashboard. Please try again."
-      )
-    );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-NTICATION STATE
-onAuthStateChanged(auth, async (user) => {
-  if (registrationInProgress || dashboardLoading) return;
-
-  if (!user) {
-    showWelcomePage();
-    return;
-  }
-
-  try {
-    await displayDashboard(user);
-
-  } catch (error) {
-    console.error("Dashboard loading diagnostic:", error);
-
-    hideMainSections();
-
-    if (loginSection) {
-      loginSection.hidden = false;
-    }
-
-    if (loginForm) loginForm.hidden = false;
-    if (registerForm) registerForm.hidden = true;
-
-    showMessage(
-      "Unable to load your dashboard. Please try again."
-    );
-  }
-});
-
-// INITIAL PAGE SETUP
-updateAccountTypeRequirements();
-  
