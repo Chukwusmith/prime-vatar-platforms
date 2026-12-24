@@ -31,7 +31,8 @@ export async function createConversation(currentUser, otherUser) {
   if (
     !currentUser?.uid ||
     !otherUser?.uid ||
-    currentUser.uid !== signedInUser.uid
+    currentUser.uid !== signedInUser.uid ||
+    typeof otherUser.uid !== "string"
   ) {
     throw new Error("Please check the conversation details.");
   }
@@ -54,16 +55,7 @@ export async function createConversation(currentUser, otherUser) {
   );
 
   try {
-    await setDoc(conversationRef, {
-      participants,
-      createdAt: serverTimestamp(),
-      createdBy: signedInUser.uid
-    });
-
-    return conversationId;
-
-  } catch (error) {
-    // If creation fails, check whether it already exists.
+    // CHECK WHETHER CONVERSATION ALREADY EXISTS
     const existing = await getDoc(conversationRef);
 
     if (existing.exists()) {
@@ -77,9 +69,55 @@ export async function createConversation(currentUser, otherUser) {
       ) {
         return conversationId;
       }
+
+      throw new Error("Conversation details could not be verified.");
     }
 
-    throw new Error("Unable to start this conversation. Please try again.");
+    // CREATE NEW CONVERSATION
+    await setDoc(conversationRef, {
+      participants,
+      createdAt: serverTimestamp(),
+      createdBy: signedInUser.uid
+    });
+
+    return conversationId;
+
+  } catch (error) {
+    // CHECK AGAIN IN CASE ANOTHER REQUEST CREATED IT
+    try {
+      const existing = await getDoc(conversationRef);
+
+      if (existing.exists()) {
+        const savedParticipants =
+          existing.data().participants || [];
+
+        if (
+          savedParticipants.length === 2 &&
+          savedParticipants.includes(signedInUser.uid) &&
+          savedParticipants.includes(otherUser.uid)
+        ) {
+          return conversationId;
+        }
+      }
+    } catch (checkError) {
+      console.error(
+        "Conversation verification failed:",
+        checkError
+      );
+    }
+
+    if (
+      error.message ===
+      "Conversation details could not be verified."
+    ) {
+      throw error;
+    }
+
+    console.error("Conversation creation error:", error);
+
+    throw new Error(
+      "Unable to start this conversation. Please try again."
+    );
   }
 }
 
@@ -88,7 +126,8 @@ export async function sendMessage(conversationId, senderId, text) {
   const signedInUser = getSignedInUser();
 
   if (
-    !conversationId ||
+    typeof conversationId !== "string" ||
+    !conversationId.trim() ||
     typeof senderId !== "string" ||
     senderId !== signedInUser.uid
   ) {
@@ -99,14 +138,16 @@ export async function sendMessage(conversationId, senderId, text) {
     throw new Error("Please enter a valid message.");
   }
 
-  const cleanText = text.trim();
+  const cleanMessage = text.trim();
 
-  if (!cleanText) {
+  if (!cleanMessage) {
     throw new Error("Please enter a message.");
   }
 
-  if (cleanText.length > 2000) {
-    throw new Error("Message is too long. Maximum 2,000 characters.");
+  if (cleanMessage.length > 2000) {
+    throw new Error(
+      "Message is too long. Maximum 2,000 characters."
+    );
   }
 
   const conversationRef = doc(
@@ -115,36 +156,58 @@ export async function sendMessage(conversationId, senderId, text) {
     conversationId
   );
 
-  const conversationSnapshot = await getDoc(conversationRef);
+  try {
+    const conversationSnapshot = await getDoc(conversationRef);
 
-  if (!conversationSnapshot.exists()) {
-    throw new Error("Conversation not found.");
+    if (!conversationSnapshot.exists()) {
+      throw new Error("Conversation not found.");
+    }
+
+    const participants =
+      conversationSnapshot.data().participants || [];
+
+    if (!participants.includes(signedInUser.uid)) {
+      throw new Error(
+        "You are not a participant in this conversation."
+      );
+    }
+
+    const messagesRef = collection(
+      db,
+      "conversations",
+      conversationId,
+      "messages"
+    );
+
+    return await addDoc(messagesRef, {
+      senderId: signedInUser.uid,
+      text: cleanMessage,
+      createdAt: serverTimestamp()
+    });
+
+  } catch (error) {
+    if (
+      error.message === "Conversation not found." ||
+      error.message === "You are not a participant in this conversation."
+    ) {
+      throw error;
+    }
+
+    console.error("Message sending error:", error);
+
+    throw new Error(
+      "Unable to send your message. Please try again."
+    );
   }
-
-  const participants =
-    conversationSnapshot.data().participants || [];
-
-  if (!participants.includes(signedInUser.uid)) {
-    throw new Error("You are not a participant in this conversation.");
-  }
-
-  const messagesRef = collection(
-    db,
-    "conversations",
-    conversationId,
-    "messages"
-  );
-
-  return await addDoc(messagesRef, {
-    senderId: signedInUser.uid,
-    text: cleanText,
-    createdAt: serverTimestamp()
-  });
 }
 
 // LISTEN TO PRIVATE MESSAGES
-export function listenToMessages(conversationId, callback, onError) {
-  const signedInUser = getSignedInUser();
+export function listenToMessages(
+  conversationId,
+  callback,
+  onError
+) {
+  getSignedInUser();
 
   if (
     typeof conversationId !== "string" ||
@@ -168,6 +231,7 @@ export function listenToMessages(conversationId, callback, onError) {
 
   return onSnapshot(
     messagesQuery,
+
     (snapshot) => {
       callback(
         snapshot.docs.map((item) => ({
@@ -176,11 +240,15 @@ export function listenToMessages(conversationId, callback, onError) {
         }))
       );
     },
+
     (error) => {
+      console.error(
+        "Private messaging error:",
+        error
+      );
+
       if (typeof onError === "function") {
         onError(error);
-      } else {
-        console.error("Private messaging error:", error);
       }
     }
   );
