@@ -26,6 +26,8 @@ const authChoiceSection = document.getElementById("authChoiceSection");
 const message = document.getElementById("message");
 
 const joinNowButton = document.getElementById("joinNowButton");
+const joinEarnButton = document.getElementById("joinEarnButton");
+
 const chooseRegisterButton = document.getElementById("chooseRegisterButton");
 const chooseLoginButton = document.getElementById("chooseLoginButton");
 const backToWelcomeButton = document.getElementById("backToWelcomeButton");
@@ -132,6 +134,8 @@ function showRegisterForm() {
 // NAVIGATION
 joinNowButton?.addEventListener("click", showAuthChoices);
 
+joinEarnButton?.addEventListener("click", showAuthChoices);
+
 chooseRegisterButton?.addEventListener("click", showRegisterForm);
 
 chooseLoginButton?.addEventListener("click", showLoginForm);
@@ -153,28 +157,26 @@ function updateAccountTypeRequirements() {
 
   const accountType = accountTypeInput.value;
 
-  const needsGameUsername =
-    accountType === "lagos-life" || accountType === "both";
-
-  const needsFullName =
-    accountType === "lagos-life" || accountType === "both";
+  const needsLagosLifeDetails =
+    accountType === "lagos-life" ||
+    accountType === "both";
 
   if (gameUsernameInput) {
-    gameUsernameInput.required = needsGameUsername;
+    gameUsernameInput.required = needsLagosLifeDetails;
 
-    gameUsernameInput.placeholder = needsGameUsername
+    gameUsernameInput.placeholder = needsLagosLifeDetails
       ? "Example: AlexLife"
       : "Not required for Real Life accounts";
   }
 
   if (fullNameInput) {
-    fullNameInput.required = needsFullName;
+    fullNameInput.required = needsLagosLifeDetails;
   }
 
   const fullNameField = document.getElementById("fullNameField");
 
   if (fullNameField) {
-    fullNameField.hidden = !needsFullName;
+    fullNameField.hidden = !needsLagosLifeDetails;
   }
 }
 
@@ -285,15 +287,21 @@ registerForm?.addEventListener("submit", async (event) => {
 
   const policyCheckbox = document.getElementById("acceptedPolicies");
 
+  const selectedAccountType = getValue("accountType");
+
+  const needsLagosLifeDetails =
+    selectedAccountType === "lagos-life" ||
+    selectedAccountType === "both";
+
   const data = {
-    fullName: getValue("fullName"),
+    fullName: needsLagosLifeDetails ? getValue("fullName") : "",
     websiteUsername: getValue("websiteUsername"),
-    gameUsername: getValue("gameUsername"),
+    gameUsername: needsLagosLifeDetails ? getValue("gameUsername") : "",
     phone: getValue("phone"),
     email: getValue("registerEmail"),
     password: document.getElementById("registerPassword")?.value || "",
     confirmPassword: document.getElementById("confirmPassword")?.value || "",
-    accountType: getValue("accountType"),
+    accountType: selectedAccountType,
     acceptedPolicies: policyCheckbox?.checked === true
   };
 
