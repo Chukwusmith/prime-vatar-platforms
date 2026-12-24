@@ -11,7 +11,8 @@ import { auth } from "./firebase.js";
 
 import {
   validateRegistration,
-  validateLogin
+  validateLogin,
+  validateEmail
 } from "./validation.js";
 
 import { createUserProfile } from "./firestore.js";
@@ -73,8 +74,11 @@ export async function registerUser(data) {
       email,
       data.password
     );
+
   } catch (error) {
-    throw new Error(getFriendlyAuthError(error, "register"));
+    throw new Error(
+      getFriendlyAuthError(error, "register")
+    );
   }
 
   const user = userCredential.user;
@@ -92,17 +96,28 @@ export async function registerUser(data) {
     return user;
 
   } catch (error) {
-    console.error("Profile creation failed:", error);
+    console.error(
+      "Profile creation failed:",
+      error
+    );
 
+    // REMOVE AUTH ACCOUNT IF PROFILE CREATION FAILS
     try {
       await deleteUser(user);
+
     } catch (cleanupError) {
-      console.error("Account cleanup failed:", cleanupError);
+      console.error(
+        "Account cleanup failed:",
+        cleanupError
+      );
 
       try {
         await signOut(auth);
       } catch (signOutError) {
-        console.error("Sign-out after cleanup failure:", signOutError);
+        console.error(
+          "Sign-out after cleanup failure:",
+          signOutError
+        );
       }
 
       throw new Error(
@@ -111,6 +126,7 @@ export async function registerUser(data) {
     }
 
     throw new Error(
+      error?.message ||
       "We could not save your profile. Please try registering again."
     );
   }
@@ -134,29 +150,35 @@ export async function loginUser(email, password) {
     return result.user;
 
   } catch (error) {
-    throw new Error(getFriendlyAuthError(error, "login"));
+    throw new Error(
+      getFriendlyAuthError(error, "login")
+    );
   }
 }
 
 // RESET PASSWORD
 export async function resetUserPassword(email) {
   const cleanEmail =
-    typeof email === "string" ? email.trim().toLowerCase() : "";
+    typeof email === "string"
+      ? email.trim().toLowerCase()
+      : "";
 
-  if (!cleanEmail) {
-    throw new Error("Please enter your email address.");
-  }
-
-  const validationError = validateLogin(cleanEmail, "reset-check");
+  const validationError = validateEmail(cleanEmail);
 
   if (validationError) {
     throw new Error(validationError);
   }
 
   try {
-    await sendPasswordResetEmail(auth, cleanEmail);
+    await sendPasswordResetEmail(
+      auth,
+      cleanEmail
+    );
+
   } catch (error) {
-    throw new Error(getFriendlyAuthError(error, "login"));
+    throw new Error(
+      getFriendlyAuthError(error, "login")
+    );
   }
 }
 
@@ -164,8 +186,15 @@ export async function resetUserPassword(email) {
 export async function logoutUser() {
   try {
     await signOut(auth);
+
   } catch (error) {
-    console.error("Logout failed:", error);
-    throw new Error("Unable to log out. Please try again.");
+    console.error(
+      "Logout failed:",
+      error
+    );
+
+    throw new Error(
+      "Unable to log out. Please try again."
+    );
   }
 }
