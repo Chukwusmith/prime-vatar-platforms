@@ -1,5 +1,52 @@
 
-/* FULL-PAGE WELCOME / COVER SECTION */
+/* MAIN BRAND COLOURS */
+
+:root {
+  --red: #C51F36;
+  --purple: #68134F;
+  --teal: #075B64;
+  --gold: #D9AD45;
+  --navy: #101B35;
+  --dark: #091225;
+  --light: #172642;
+
+  --account-primary: var(--purple);
+  --account-secondary: var(--gold);
+}
+
+/* ACCOUNT THEMES */
+
+body[data-account-type="lagos-life"] {
+  --account-primary: var(--red);
+  --account-secondary: var(--gold);
+}
+
+body[data-account-type="real-life"] {
+  --account-primary: var(--teal);
+  --account-secondary: var(--gold);
+}
+
+body[data-account-type="both"] {
+  --account-primary: var(--purple);
+  --account-secondary: var(--gold);
+}
+
+/* MAIN WEBSITE BACKGROUND */
+
+body {
+  background: var(--navy);
+  color: var(--gold);
+}
+
+/* HEADER */
+
+.site-header {
+  background: linear-gradient(120deg, var(--dark), var(--navy));
+  color: var(--gold);
+  border-bottom: 3px solid var(--gold);
+}
+
+/* FULL-PAGE WELCOME / COVER */
 
 .welcome-section {
   text-align: center;
@@ -13,13 +60,13 @@
 }
 
 .welcome-section h2 {
-  color: var(--purple);
+  color: var(--gold);
   font-size: clamp(23px, 5vw, 30px);
   margin-bottom: 14px;
   font-weight: 900;
 }
 
-/* FULL-PAGE COVER IMAGE */
+/* COVER IMAGE */
 
 .cover-button {
   display: flex;
@@ -34,7 +81,7 @@
   overflow: hidden;
   background: var(--dark);
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(70, 20, 60, 0.18);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
 .cover-image {
@@ -46,7 +93,7 @@
 }
 
 .cover-button:focus-visible {
-  outline: 4px solid var(--purple);
+  outline: 4px solid var(--gold);
   outline-offset: 4px;
 }
 
@@ -54,7 +101,7 @@
   transform: scale(0.99);
 }
 
-/* JOIN & EARN BUTTON */
+/* JOIN & EARN */
 
 .join-earn-button {
   display: block;
@@ -63,14 +110,14 @@
   margin: 15px auto 20px;
   border: 2px solid var(--gold);
   border-radius: 12px;
-  background: linear-gradient(110deg, var(--purple), var(--red));
-  color: var(--white);
+  background: linear-gradient(110deg, var(--navy), #263B60);
+  color: var(--gold);
   font-size: 17px;
   font-weight: 900;
   letter-spacing: 1px;
   text-align: center;
   text-decoration: none;
-  box-shadow: 0 6px 20px rgba(70, 20, 60, 0.2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   cursor: pointer;
 }
 
@@ -78,7 +125,7 @@
   transform: scale(0.98);
 }
 
-/* MOBILE COVER */
+/* MOBILE */
 
 @media (max-width: 480px) {
   .welcome-section {
