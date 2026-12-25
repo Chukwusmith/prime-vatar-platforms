@@ -1,18 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101B35">
-  <meta name="description" content="PRIME VATAR - Discover Lagos Life house inspiration, real-life house plans, architectural designs, decorators and PRIME LIGHTON.">
+  <meta name="theme-color" content="#68134F">
+  <meta name="description" content="PRIME VATAR - Lagos Life inspiration, real-life house plans, architectural designs, decorators and PRIME LIGHTON.">
   <title>PRIME VATAR | Powered by Smith Prime Holdings</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-  <!-- HEADER -->
   <header class="site-header">
     <div class="brand">
       <h1>👑 PRIME VATAR</h1>
@@ -26,6 +24,7 @@
     <section id="welcomeSection" class="welcome-section">
 
       <div class="welcome-content">
+
         <h2>WELCOME TO PRIME VATAR</h2>
 
         <p>
@@ -34,31 +33,23 @@
           bring your dream home to life.
         </p>
 
-        <button
-          type="button"
-          id="joinNowButton"
-          class="cover-button"
-        >
+        <button type="button" id="joinNowButton" class="cover-button">
           <img
-            src="file_0000000048788210b3b17bdf54aeaff8.png"
-            alt="PRIME VATAR - Join Now and Earn"
+            src="./file_0000000048788210b3b17bdf54aeaff8.png"
+            alt="PRIME VATAR cover"
             class="cover-image"
           >
         </button>
 
-        <button
-          type="button"
-          id="joinEarnButton"
-          class="join-earn-button"
-        >
+        <button type="button" id="joinEarnButton" class="join-earn-button">
           JOIN NOW & EARN
         </button>
 
         <p class="welcome-tagline">
           CREATE IT. DESIGN IT. MAKE IT PRIME.
         </p>
-      </div>
 
+      </div>
     </section>
 
 
@@ -66,78 +57,61 @@
     <section id="authChoiceSection" class="auth-section" hidden>
 
       <div class="auth-card">
+
         <h2>WELCOME TO PRIME VATAR</h2>
 
         <p>
-          Your journey begins here. Create your account or
-          log in to continue.
+          Your journey begins here. Create your account or log in
+          to continue.
         </p>
 
-        <button
-          type="button"
-          id="chooseRegisterButton"
-          class="primary-button"
-        >
+        <button type="button" id="chooseRegisterButton" class="primary-button">
           CREATE AN ACCOUNT
         </button>
 
-        <button
-          type="button"
-          id="chooseLoginButton"
-          class="secondary-button"
-        >
+        <button type="button" id="chooseLoginButton" class="secondary-button">
           LOG IN
         </button>
 
-        <button
-          type="button"
-          id="backToWelcomeButton"
-          class="back-button"
-        >
+        <button type="button" id="backToWelcomeButton" class="back-button">
           ← BACK TO HOME
         </button>
-      </div>
 
+      </div>
     </section>
 
 
-    <!-- AUTHENTICATION SECTION -->
+    <!-- AUTHENTICATION -->
     <section id="authSection" class="auth-section" hidden>
 
       <div class="auth-card">
 
         <div class="auth-tabs">
-          <button
-            type="button"
-            id="showLogin"
-            class="auth-tab"
-          >
+
+          <button type="button" id="showLogin" class="auth-tab">
             LOGIN
           </button>
 
-          <button
-            type="button"
-            id="showRegister"
-            class="auth-tab"
-          >
+          <button type="button" id="showRegister" class="auth-tab">
             REGISTER
           </button>
+
         </div>
 
         <div id="message" class="message" role="status" aria-live="polite"></div>
 
 
-        <!-- LOGIN FORM -->
+        <!-- LOGIN -->
         <form id="loginForm" hidden>
 
           <h2>WELCOME BACK</h2>
 
-          <p>
-            Log in to continue your PRIME VATAR journey.
-          </p>
+          <p>Log in to continue your PRIME VATAR journey.</p>
 
           <div class="form-group">
+
             <label for="loginEmail">Email Address</label>
+
             <input
               type="email"
               id="loginEmail"
@@ -146,12 +120,15 @@
               autocomplete="email"
               required
             >
+
           </div>
 
           <div class="form-group password-group">
+
             <label for="loginPassword">Password</label>
 
             <div class="password-wrapper">
+
               <input
                 type="password"
                 id="loginPassword"
@@ -161,47 +138,36 @@
                 required
               >
 
-              <button
-                type="button"
-                class="password-toggle"
-                aria-label="Show or hide password"
-              >
+              <button type="button" class="password-toggle">
                 SHOW
               </button>
+
             </div>
           </div>
 
-          <button
-            type="button"
-            id="forgotPasswordButton"
-            class="text-button"
-          >
+          <button type="button" id="forgotPasswordButton" class="text-button">
             Forgot Password?
           </button>
 
-          <button
-            type="submit"
-            id="loginButton"
-            class="primary-button"
-          >
+          <button type="submit" id="loginButton" class="primary-button">
             LOG IN
           </button>
 
           <p class="auth-switch">
             Don't have an account?
-            <button
-              type="button"
-              id="loginRegisterLink"
-              class="text-button"
-            >
+            <button type="button" id="loginRegisterLink" class="text-button">
               Register here
             </button>
           </p>
 
+          <button type="button" id="loginBackHomeButton" class="back-button">
+            ← BACK TO HOME
+          </button>
+
         </form>
 
 
-        <!-- REGISTRATION FORM -->
+        <!-- REGISTRATION -->
         <form id="registerForm" hidden>
 
           <h2>CREATE YOUR PRIME ACCOUNT</h2>
@@ -216,77 +182,65 @@
           <div class="account-description">
 
             <div class="service-section">
+
               <h3>🔴 LAGOS LIFE ACCOUNT</h3>
 
               <p>
                 Love playing Lagos Life? Make your virtual home
-                stand out! This account is for players who enjoy
-                building, designing, decorating and furnishing
-                their houses in Lagos Life.
-              </p>
-
-              <p>
-                Discover beautiful in-game house ideas, get
-                inspiration for your virtual home and connect
-                with decorators who can help bring your dream
-                Lagos Life home to life.
+                stand out! Discover beautiful in-game house ideas,
+                building inspiration, decoration opportunities
+                and decorators who understand your creativity.
               </p>
 
               <strong>
                 Create it. Decorate it. Make it yours.
               </strong>
+
             </div>
 
 
             <div class="service-section">
+
               <h3>🟢 REAL LIFE ACCOUNT</h3>
 
               <p>
                 Planning to build a house or redesign your home?
-                Start here! This account is for individuals who
-                want to plan a new house, get professional house
-                plans and architectural blueprints, explore
-                building layouts and develop their dream home design.
+                Explore custom house designs, professional house
+                plans, architectural blueprints and building layouts.
               </p>
 
               <p>
-                You can also discover interior and exterior
-                decoration services and PRIME LIGHTON designer
-                lighting products.
-              </p>
-
-              <p>
-                Whether you are preparing to build from scratch,
-                planning a renovation or bringing your dream
-                house design to life, PRIME VATAR is your place
-                to begin.
+                Discover interior and exterior decoration services
+                and PRIME LIGHTON designer lighting products.
               </p>
 
               <strong>
                 Plan it. Design it. Build your vision.
               </strong>
+
             </div>
 
 
             <div class="service-section">
+
               <h3>🟣 BOTH ACCOUNT</h3>
 
               <p>
-                Enjoy both worlds with one account! Can't choose
-                between your Lagos Life creativity and your
-                real-world house projects? You don't have to.
+                Enjoy both worlds with one account! Combine your
+                Lagos Life creativity with real-world house planning,
+                architectural blueprints, house designs and
+                decoration services.
               </p>
 
               <p>
-                This account combines Lagos Life house
-                inspiration, virtual decoration opportunities
-                and our real-world house planning, architectural
-                design and decoration services.
+                Explore virtual home inspiration and real-world
+                design opportunities together.
               </p>
 
               <strong>
                 Two worlds. One account. Endless possibilities.
               </strong>
+
             </div>
 
           </div>
@@ -295,19 +249,18 @@
           <!-- ACCOUNT TYPE -->
           <div class="form-group">
 
-            <label for="accountType">
-              Choose Your Account Type
-            </label>
+            <label for="accountType">Choose Your Account Type</label>
 
-            <select
-              id="accountType"
-              name="accountType"
-              required
-            >
+            <select id="accountType" name="accountType" required>
+
               <option value="">Select an account type</option>
+
               <option value="lagos-life">Lagos Life Account</option>
+
               <option value="real-life">Real Life Account</option>
+
               <option value="both">Both Accounts</option>
+
             </select>
 
           </div>
@@ -329,12 +282,10 @@
           </div>
 
 
-          <!-- PRIME VATAR USERNAME -->
+          <!-- WEBSITE USERNAME -->
           <div class="form-group">
 
-            <label for="websiteUsername">
-              PRIME VATAR Username
-            </label>
+            <label for="websiteUsername">PRIME VATAR Username</label>
 
             <input
               type="text"
@@ -351,9 +302,7 @@
           <!-- LAGOS LIFE USERNAME -->
           <div class="form-group" id="gameUsernameField">
 
-            <label for="gameUsername">
-              Lagos Life Username
-            </label>
+            <label for="gameUsername">Lagos Life Username</label>
 
             <input
               type="text"
@@ -391,6 +340,460 @@
           <div class="form-group">
 
             <label for="registerEmail">Email Address</label>
+
+            <input
+              type="email"
+              id="registerEmail"
+              name="email"
+              placeholder="Enter your email address"
+              autocomplete="email"
+              required
+            >
+
+          </div>
+
+
+          <!-- PASSWORD -->
+          <div class="form-group password-group">
+
+            <label for="registerPassword">Password</label>
+
+            <div class="password-wrapper">
+
+              <input
+                type="password"
+                id="registerPassword"
+                name="password"
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+                required
+              >
+
+              <button type="button" class="password-toggle">
+                SHOW
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- CONFIRM PASSWORD -->
+          <div class="form-group password-group">
+
+            <label for="confirmPassword">Confirm Password</label>
+
+            <div class="password-wrapper">
+
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                placeholder="Enter your password again"
+                autocomplete="new-password"
+                required
+              >
+
+              <button type="button" class="password-toggle">
+                SHOW
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- POLICIES -->
+          <div class="form-group policy-group">
+
+            <label>
+              <input
+                type="checkbox"
+                id="acceptedPolicies"
+                name="acceptedPolicies"
+                required
+              >
+
+              I agree to the PRIME VATAR rules, terms and privacy policies.
+            </label>
+
+          </div>
+
+
+          <button type="submit" id="registerButton" class="primary-button">
+            CREATE MY ACCOUNT
+          </button>
+
+          <button type="button" id="backToChoicesButton" class="back-button">
+            ← BACK
+          </button>
+
+          <button type="button" id="registerBackHomeButton" class="back-button">
+            ← BACK TO HOME
+          </button>
+
+        </form>
+
+      </div>
+    </section>
+
+
+    <!-- DASHBOARD -->
+    <section id="dashboardSection" class="dashboard-section" hidden>
+
+
+      <!-- DASHBOARD MENU -->
+      <div class="dashboard-top">
+
+        <div class="brand">
+
+          <h2>👑 PRIME VATAR</h2>
+
+          <p>POWERED BY SMITH PRIME HOLDINGS</p>
+
+        </div>
+
+        <div class="dashboard-menu">
+
+          <button
+            type="button"
+            id="dashboardMenuButton"
+            class="menu-button"
+            aria-label="Open dashboard menu"
+            aria-expanded="false"
+            aria-controls="dashboardMenuPanel"
+          >
+            ⋮
+          </button>
+
+          <div id="dashboardMenuPanel" class="menu-panel" hidden>
+
+            <button type="button" data-dashboard-view="dashboard">
+              Dashboard
+            </button>
+
+            <button type="button" data-dashboard-view="transactions">
+              Transaction History
+            </button>
+
+            <button type="button" data-dashboard-view="features">
+              Player Features
+            </button>
+
+            <button type="button" data-dashboard-view="services">
+              Real Life Services
+            </button>
+
+            <button type="button" data-dashboard-view="leaderboard">
+              Player Leaderboard
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ACCOUNT WELCOME -->
+      <div id="accountWelcomeMessage" class="service-section">
+
+        <h2 id="accountWelcomeTitle">WELCOME TO PRIME VATAR</h2>
+
+        <p id="accountWelcomeText">
+          Your PRIME VATAR journey starts here.
+        </p>
+
+      </div>
+
+
+      <!-- USER GREETING -->
+      <div class="dashboard-heading">
+
+        <h2 id="userGreeting">Welcome!</h2>
+
+        <p>Your PRIME VATAR dashboard is ready.</p>
+
+      </div>
+
+
+      <!-- WALLETS -->
+      <div class="wallet-section">
+
+        <div class="wallet-card">
+
+          <h3>REAL CASH</h3>
+
+          <p class="wallet-amount">₦0.00</p>
+
+          <small>Your real cash balance</small>
+
+        </div>
+
+        <div class="wallet-card">
+
+          <h3>GAME CASH</h3>
+
+          <p class="wallet-amount">Not Connected</p>
+
+          <small>Lagos Life integration coming soon</small>
+
+        </div>
+
+      </div>
+
+
+      <!-- DASHBOARD HOME -->
+      <div class="service-section" id="dashboardHome">
+
+        <h2>EXPLORE PRIME VATAR</h2>
+
+        <div class="feature-grid">
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="house-plans">
+            PRIME HOUSE PLANS
+          </button>
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="decorators">
+            HIRE DECORATORS
+          </button>
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="decorator-application">
+            APPLY TO BECOME A DECORATOR
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- PRIME SENDER -->
+      <div class="service-section" id="primeSenderSection">
+
+        <h2>PRIME SENDER</h2>
+
+        <p>
+          Explore PRIME SENDER, our planned platform for
+          Lagos Life player-to-player services.
+        </p>
+
+        <p class="coming-soon">
+          Game connection and transfer features — Coming Soon
+        </p>
+
+      </div>
+
+
+      <!-- SUNDAY PROMO -->
+      <div class="service-section" id="sundayPromoSection">
+
+        <h2>🎁 PRIME SUNDAY PROMO</h2>
+
+        <p>
+          Be ready for the PRIME VATAR Sunday Promo.
+          Eligible players can enter the weekly promo code
+          during the official claim period.
+        </p>
+
+        <p><strong>Schedule:</strong> Sundays at 9:00 PM WAT.</p>
+
+        <p>
+          <strong>Reward:</strong> 1 billion Lagos Life game
+          cash for each of the first 10 eligible players.
+        </p>
+
+        <p class="coming-soon">
+          Promo claim system coming after verification is ready.
+        </p>
+
+      </div>
+
+
+      <!-- REFER AND EARN -->
+      <div class="service-section" id="referEarnSection">
+
+        <h2>🤝 REFER & EARN</h2>
+
+        <p>
+          Invite new members to PRIME VATAR and earn rewards
+          when they complete the referral requirements.
+        </p>
+
+        <p>
+          Eligible referrals can earn 10 million Lagos Life game cash.
+        </p>
+
+        <p class="coming-soon">
+          Referral tracking and reward claims coming soon.
+        </p>
+
+      </div>
+
+
+      <!-- REAL LIFE SERVICES -->
+      <div class="service-section" id="realLifeServices">
+
+        <h2>REAL LIFE SERVICES</h2>
+
+        <p>
+          Turn your real-world house ideas into a clear plan
+          with PRIME VATAR.
+        </p>
+
+        <div class="feature-grid">
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="house-plans">
+            CUSTOM HOUSE DESIGNS
+          </button>
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="house-plans">
+            ARCHITECTURAL BLUEPRINTS
+          </button>
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="decorators">
+            INTERIOR & EXTERIOR DECORATION
+          </button>
+
+          <button type="button" class="feature-button"
+            data-dashboard-view="prime-lighton">
+            PRIME LIGHTON DESIGNER LIGHTS
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- HOUSE PLANS -->
+      <div class="service-section" id="housePlansSection">
+
+        <h2>PRIME HOUSE PLANS</h2>
+
+        <p>
+          Explore custom house designs, professional house plans
+          and architectural blueprints.
+        </p>
+
+        <p class="coming-soon">
+          House planning services — Coming Soon
+        </p>
+
+      </div>
+
+
+      <!-- DECORATORS -->
+      <div class="service-section" id="decoratorMarketplace">
+
+        <h2>DECORATOR MARKETPLACE</h2>
+
+        <p>
+          Discover decorators, explore their work and find
+          inspiration for your home.
+        </p>
+
+        <p class="coming-soon">
+          Decorator marketplace activation is coming soon.
+        </p>
+
+      </div>
+
+
+      <!-- DECORATOR APPLICATION -->
+      <div class="service-section" id="decoratorApplicationSection">
+
+        <h2>BECOME A PRIME VATAR DECORATOR</h2>
+
+        <p>
+          Are you a talented Lagos Life decorator?
+          PRIME VATAR plans to welcome qualified decorators
+          through an application and approval process.
+        </p>
+
+        <p class="coming-soon">
+          Applications coming soon. Admin approval required.
+        </p>
+
+      </div>
+
+
+      <!-- PRIME LIGHTON -->
+      <div class="service-section" id="primeLightonSection">
+
+        <h2>✨ PRIME LIGHTON</h2>
+
+        <p>
+          Discover designer lighting solutions for beautiful
+          homes, including concealed LED lighting, cove lighting,
+          decorative indoor and outdoor lights and smart lighting.
+        </p>
+
+        <p class="coming-soon">
+          PRIME LIGHTON — Coming Soon
+        </p>
+
+      </div>
+
+
+      <!-- TRANSACTIONS -->
+      <div class="service-section transaction-section" id="transactionSection">
+
+        <h2>TRANSACTION HISTORY</h2>
+
+        <p>Your PRIME VATAR transactions will appear here.</p>
+
+        <p>No transactions yet.</p>
+
+      </div>
+
+
+      <!-- LEADERBOARD -->
+      <div class="service-section leaderboard-section" id="leaderboardSection">
+
+        <h2>🏆 PLAYER LEADERBOARD</h2>
+
+        <p>
+          Discover outstanding PRIME VATAR members and celebrate
+          their achievements.
+        </p>
+
+        <p class="coming-soon">
+          Leaderboard coming when verified player activity is available.
+        </p>
+
+      </div>
+
+
+      <!-- LOGOUT -->
+      <button type="button" id="logoutButton" class="logout-button">
+        LOG OUT
+      </button>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <h3>👑 PRIME VATAR</h3>
+
+    <p>POWERED BY SMITH PRIME HOLDINGS</p>
+
+    <p>CREATE IT. DESIGN IT. MAKE IT PRIME.</p>
+
+    <small>© 2026 PRIME VATAR. All rights reserved.</small>
+
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+
+</body>
+</html>label>
 
             <input
               type="email"
