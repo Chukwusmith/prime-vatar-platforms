@@ -8,9 +8,9 @@ import {
 
 import { db } from "./firebase.js";
 
-// VALIDATION PATTERNS
-const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// =====================================
+// PRIME VATAR FIRESTORE CONFIGURATION
+// =====================================
 
 const VALID_ACCOUNT_TYPES = [
   "lagos-life",
@@ -18,221 +18,275 @@ const VALID_ACCOUNT_TYPES = [
   "both"
 ];
 
-// NORMALIZE NIGERIAN PHONE NUMBERS
-function normalizePhone(phone) {
-  if (typeof phone !== "string") return null;
+// Website usernames: letters, numbers, underscores and single spaces.
+const WEBSITE_USERNAME_PATTERN =
+  /^(?=.*[a-zA-Z0-9])[a-zA-Z0-9_]+( [a-zA-Z0-9_]+)*$/;
 
-  const cleaned = phone.trim().replace(/[\s()-]/g, "");
+// Lagos Life game usernames: letters, numbers and underscores.
+const GAME_USERNAME_PATTERN =
+  /^[a-zA-Z0-9_]{3,20}$/;
 
-  if (/^0(?:70|80|81|90|91)\d{8}$/.test(cleaned)) {
-    return "+234" + cleaned.slice(1);
-  }
+// International phone numbers in E.164 format.
+const PHONE_PATTERN =
+  /^\+[1-9]\d{7,14}$/;
 
-  if (/^\+234(?:70|80|81|90|91)\d{8}$/.test(cleaned)) {
-    return cleaned;
-  }
+const EMAIL_PATTERN =
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  return null;
+
+// =====================================
+// NORMALIZATION
+// =====================================
+
+function cleanText(value) {
+  return typeof value === "string"
+    ? value.trim().replace(/\s+/g, " ")
+    : "";
 }
 
-// FRIENDLY ERROR HANDLER
+function normalizeWebsiteUsername(value) {
+  return cleanText(value);
+}
+
+function normalizeUsernameKey(value) {
+  return normalizeWebsiteUsername(value).toLowerCase();
+}
+
+function normalizeGameUsername(value) {
+  return typeof value === "string"
+    ? value.trim()
+    : "";
+}
+
+function normalizePhone(value) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.replace(/[\s()-]/g, "");
+}
+
+function normalizeEmail(value) {
+  return typeof value === "string"
+    ? value.trim().toLowerCase()
+    : "";
+}
+
+
+// =====================================
+// FIRESTORE ERROR HANDLING
+// =====================================
+
 function handleFirestoreError(error) {
   console.error("PRIME VATAR Firestore error:", error);
 
-  if (error?.code === "permission-denied") {
-    return new Error(
-      "Registration was blocked by Firebase security rules. Please check your details or contact support."
+  if (
+    error.code === "permission-denied" ||
+    error.code === "unauthenticated"
+  ) {
+    throw new Error(
+      "We could not save your profile. Please try again."
     );
   }
 
-  if (error?.code === "unavailable") {
-    return new Error(
+  if (error.code === "unavailable") {
+    throw new Error(
       "Connection problem. Please check your internet and try again."
     );
   }
 
-  if (error?.code === "already-exists") {
-    return new Error(
-      "Some registration information is already in use."
-    );
-  }
-
-  if (error?.code === "unauthenticated") {
-    return new Error(
-      "Your account session could not be verified. Please log in again."
-    );
-  }
-
-  return new Error(
-    "We couldn't save your profile. Please try again."
+  throw new Error(
+    "Something went wrong while saving your profile. Please try again."
   );
 }
 
+
+// =====================================
 // CREATE USER PROFILE
+// =====================================
+
 export async function createUserProfile(uid, data = {}) {
+  try {
+    // ---------------------------------
+    // BASIC VALIDATION
+    // ---------------------------------
 
-  // BASIC VALIDATION
-  if (
-    typeof uid !== "string" ||
-    !uid.trim() ||
-    !data ||
-    typeof data !== "object" ||
-    Array.isArray(data)
-  ) {
-    throw new Error(
-      "Please check your registration details."
+    if (
+      typeof uid !== "string" ||
+      !uid.trim() ||
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data)
+    ) {
+      throw new Error("Invalid registration information.");
+    }
+
+    const accountType = data.accountType;
+
+    if (!VALID_ACCOUNT_TYPES.includes(accountType)) {
+      throw new Error("Please select a valid account type.");
+    }
+
+    const isRealLife = accountType === "real-life";
+
+    const fullName = cleanText(data.fullName);
+
+    const websiteUsername =
+      normalizeWebsiteUsername(data.websiteUsername);
+
+    const gameUsername =
+      normalizeGameUsername(data.gameUsername);
+
+    const phone = normalizePhone(data.phone);
+
+    const email = normalizeEmail(data.email);
+
+    // ---------------------------------
+    // FULL NAME
+    // ---------------------------------
+
+    if (!isRealLife) {
+      if (fullName.length < 2 || fullName.length > 80) {
+        throw new Error(
+          "Please enter a valid full name."
+        );
+      }
+    }
+
+    // ---------------------------------
+    // WEBSITE USERNAME
+    // ---------------------------------
+
+    if (
+      websiteUsername.length < 3 ||
+      websiteUsername.length > 20 ||
+      !WEBSITE_USERNAME_PATTERN.test(websiteUsername)
+    ) {
+      throw new Error(
+        "Your website username must contain 3–20 characters. Use letters, numbers, underscores or single spaces."
+      );
+    }
+
+    // ---------------------------------
+    // LAGOS LIFE GAME USERNAME
+    // ---------------------------------
+
+    if (!isRealLife) {
+      if (!GAME_USERNAME_PATTERN.test(gameUsername)) {
+        throw new Error(
+          "Please enter a valid Lagos Life game username."
+        );
+      }
+    }
+
+    // ---------------------------------
+    // INTERNATIONAL PHONE
+    // ---------------------------------
+
+    if (!PHONE_PATTERN.test(phone)) {
+      throw new Error(
+        "Please enter a valid international phone number with its country code, for example +2348012345678."
+      );
+    }
+
+    // ---------------------------------
+    // EMAIL
+    // ---------------------------------
+
+    if (!EMAIL_PATTERN.test(email)) {
+      throw new Error(
+        "Please enter a valid email address."
+      );
+    }
+
+    // ---------------------------------
+    // FIRESTORE REFERENCES
+    // ---------------------------------
+
+    const userRef = doc(db, "users", uid);
+
+    const websiteUsernameKey =
+      normalizeUsernameKey(websiteUsername);
+
+    const websiteUsernameRef = doc(
+      db,
+      "websiteUsernames",
+      websiteUsernameKey
     );
-  }
 
-  const accountType = data.accountType;
+    let gameUsernameRef = null;
 
-  const fullName =
-    typeof data.fullName === "string"
-      ? data.fullName.trim()
-      : "";
-
-  const websiteUsername =
-    typeof data.websiteUsername === "string"
-      ? data.websiteUsername.trim()
-      : "";
-
-  const gameUsername =
-    accountType === "real-life"
-      ? ""
-      : typeof data.gameUsername === "string"
-        ? data.gameUsername.trim()
-        : "";
-
-  const email =
-    typeof data.email === "string"
-      ? data.email.trim().toLowerCase()
-      : "";
-
-  const phone = normalizePhone(data.phone);
-
-  // ACCOUNT TYPE
-  if (!VALID_ACCOUNT_TYPES.includes(accountType)) {
-    throw new Error(
-      "Please select a valid account type."
-    );
-  }
-
-  // FULL NAME
-  // Required for Lagos Life and Both.
-  // Not required for Real Life.
-  if (
-    accountType !== "real-life" &&
-    (fullName.length < 2 || fullName.length > 80)
-  ) {
-    throw new Error(
-      "Your full name must be between 2 and 80 characters."
-    );
-  }
-
-  // PRIME VATAR USERNAME
-  if (!USERNAME_PATTERN.test(websiteUsername)) {
-    throw new Error(
-      "Your PRIME VATAR username must contain 3–20 letters, numbers or underscores."
-    );
-  }
-
-  // LAGOS LIFE USERNAME
-  if (
-    accountType !== "real-life" &&
-    !USERNAME_PATTERN.test(gameUsername)
-  ) {
-    throw new Error(
-      "Your Lagos Life username must contain 3–20 letters, numbers or underscores."
-    );
-  }
-
-  // PHONE NUMBER
-  if (!phone) {
-    throw new Error(
-      "Please enter a valid Nigerian mobile phone number."
-    );
-  }
-
-  // EMAIL
-  if (!EMAIL_PATTERN.test(email)) {
-    throw new Error(
-      "Please enter a valid email address."
-    );
-  }
-
-  // NORMALIZED USERNAME KEYS
-  const usernameKey = websiteUsername.toLowerCase();
-  const gameUsernameKey = gameUsername.toLowerCase();
-
-  // FIRESTORE DOCUMENT REFERENCES
-  const userRef = doc(db, "users", uid.trim());
-
-  const usernameRef = doc(
-    db,
-    "websiteUsernames",
-    usernameKey
-  );
-
-  const gameUsernameRef = gameUsername
-    ? doc(
+    if (!isRealLife) {
+      gameUsernameRef = doc(
         db,
         "lagosLifeUsernames",
-        gameUsernameKey
-      )
-    : null;
+        gameUsername.toLowerCase()
+      );
+    }
 
-  try {
+    // ---------------------------------
+    // PROFILE CREATION TRANSACTION
+    // ---------------------------------
 
     await runTransaction(db, async (transaction) => {
 
-      // READ ALL DOCUMENTS BEFORE WRITING
+      // READ DOCUMENTS BEFORE WRITING
+
       const userSnapshot =
         await transaction.get(userRef);
 
-      const usernameSnapshot =
-        await transaction.get(usernameRef);
+      const websiteUsernameSnapshot =
+        await transaction.get(websiteUsernameRef);
 
-      let gameSnapshot = null;
+      let gameUsernameSnapshot = null;
 
       if (gameUsernameRef) {
-        gameSnapshot =
+        gameUsernameSnapshot =
           await transaction.get(gameUsernameRef);
       }
 
-      // CHECK EXISTING PROFILE
+      // ---------------------------------
+      // DUPLICATE CHECKS
+      // ---------------------------------
+
       if (userSnapshot.exists()) {
         throw new Error(
-          "A profile already exists for this account."
+          "This user profile already exists."
         );
       }
 
-      // CHECK PRIME VATAR USERNAME
-      if (usernameSnapshot.exists()) {
+      if (websiteUsernameSnapshot.exists()) {
         throw new Error(
-          "That PRIME VATAR username is already taken."
+          "This website username is already taken. Please choose another."
         );
       }
 
-      // CHECK LAGOS LIFE USERNAME
-      if (gameSnapshot?.exists()) {
+      if (
+        gameUsernameSnapshot &&
+        gameUsernameSnapshot.exists()
+      ) {
         throw new Error(
-          "That Lagos Life username is already registered."
+          "This Lagos Life game username is already registered."
         );
       }
 
+      // ---------------------------------
       // PROFILE DATA
-      const profileData = {
-        uid: uid.trim(),
+      // ---------------------------------
 
-        fullName:
-          accountType === "real-life"
-            ? ""
-            : fullName,
+      const profile = {
+        uid,
+
+        fullName: isRealLife ? "" : fullName,
 
         websiteUsername,
-        gameUsername,
+
+        gameUsername: isRealLife ? "" : gameUsername,
+
         accountType,
+
         phone,
+
         email,
 
         profilePictureUrl: null,
@@ -244,144 +298,69 @@ export async function createUserProfile(uid, data = {}) {
         createdAt: serverTimestamp()
       };
 
-      // RESERVE PRIME VATAR USERNAME
-      transaction.set(usernameRef, {
-        uid: uid.trim(),
-        createdAt: serverTimestamp()
-      });
+      // ---------------------------------
+      // SAVE USER PROFILE
+      // ---------------------------------
 
-      // RESERVE LAGOS LIFE USERNAME
-      if (gameUsernameRef) {
-        transaction.set(gameUsernameRef, {
-          uid: uid.trim(),
-          createdAt: serverTimestamp()
-        });
-      }
+      transaction.set(userRef, profile);
 
-      // CREATE USER PROFILE
-      transaction.set(userRef, profileData);
-
-    });
-
-    return true;
-
-  } catch (error) {
-
-    // PRESERVE FRIENDLY VALIDATION ERRORS
-    const knownErrors = [
-      "A profile already exists for this account.",
-      "That PRIME VATAR username is already taken.",
-      "That Lagos Life username is already registered."
-    ];
-
-    if (knownErrors.includes(error?.message)) {
-      throw error;
-    }
-
-    throw handleFirestoreError(error);
-  }
-}
-
-// GET USER PROFILE
-export async function getUserProfile(uid) {
-
-  if (
-    typeof uid !== "string" ||
-    !uid.trim()
-  ) {
-    throw new Error(
-      "User account could not be verified."
-    );
-  }
-
-  try {
-
-    const userRef = doc(
-      db,
-      "users",
-      uid.trim()
-    );
-
-    const snapshot = await getDoc(userRef);
-
-    if (!snapshot.exists()) {
-      return null;
-    }
-
-    return snapshot.data();
-
-  } catch (error) {
-
-    console.error(
-      "PRIME VATAR profile loading error:",
-      error
-    );
-
-    throw handleFirestoreError(error);
-  }
-}
-d,
-        fullName: accountType === "real-life" ? "" : fullName,
-        websiteUsername,
-        gameUsername,
-        accountType,
-        phone,
-        email,
-        profilePictureUrl: null,
-        role: "user",
-        decoratorStatus: "not_applied",
-        createdAt: serverTimestamp()
-      };
-
+      // ---------------------------------
       // RESERVE WEBSITE USERNAME
-      transaction.set(usernameRef, {
+      // ---------------------------------
+
+      transaction.set(websiteUsernameRef, {
         uid,
         createdAt: serverTimestamp()
       });
 
-      // RESERVE LAGOS LIFE USERNAME WHEN REQUIRED
+      // ---------------------------------
+      // RESERVE GAME USERNAME
+      // ---------------------------------
+
       if (gameUsernameRef) {
         transaction.set(gameUsernameRef, {
           uid,
           createdAt: serverTimestamp()
         });
       }
-
-      // CREATE USER PROFILE
-      transaction.set(userRef, profileData);
     });
 
-    return true;
+    return {
+      success: true,
+      uid,
+      message: "Profile created successfully."
+    };
 
   } catch (error) {
-    const knownErrors = [
-      "A profile already exists for this account.",
-      "That PRIME VATAR username is already taken.",
-      "That Lagos Life username is already registered."
-    ];
 
-    if (knownErrors.includes(error?.message)) {
+    if (
+      error.message ===
+        "This user profile already exists." ||
+      error.message ===
+        "This website username is already taken. Please choose another." ||
+      error.message ===
+        "This Lagos Life game username is already registered." ||
+      error.message.startsWith("Please ") ||
+      error.message.startsWith("Your ")
+    ) {
       throw error;
     }
 
-    console.error(
-      "PRIME VATAR profile creation error:",
-      error
-    );
-
-    throw new Error(
-      "We couldn't save your profile. Please try again."
-    );
+    handleFirestoreError(error);
   }
 }
 
-// GET USER PROFILE
-export async function getUserProfile(uid) {
-  if (typeof uid !== "string" || !uid.trim()) {
-    throw new Error("User account could not be verified.");
-  }
 
+// =====================================
+// GET USER PROFILE
+// =====================================
+
+export async function getUserProfile(uid) {
   try {
+    if (typeof uid !== "string" || !uid.trim()) {
+      throw new Error("Invalid user ID.");
+    }
+
     const userRef = doc(db, "users", uid);
 
     const snapshot = await getDoc(userRef);
@@ -390,16 +369,12 @@ export async function getUserProfile(uid) {
       return null;
     }
 
-    return snapshot.data();
+    return {
+      uid: snapshot.id,
+      ...snapshot.data()
+    };
 
   } catch (error) {
-    console.error(
-      "PRIME VATAR profile loading error:",
-      error
-    );
-
-    throw new Error(
-      "We couldn't load your profile. Please try again."
-    );
+    handleFirestoreError(error);
   }
 }
